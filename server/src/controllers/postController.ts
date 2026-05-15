@@ -69,7 +69,6 @@ export const togglePostLike = async (req: AuthRequest, res: Response): Promise<v
         const userId = req.user._id;
 
         const post = await Post.findById(postId);
-        console.log(typeof(post))
         
         if (!post) {
             res.status(404).json({ message: 'Post not found' });

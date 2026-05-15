@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import multer from 'multer';
-import { createPost, getAllPosts, deletePost } from '../controllers/postController.js';
+import { createPost, getAllPosts, deletePost, getPostById, togglePostLike } from '../controllers/postController.js';
+import { addComment, getPostComments } from '../controllers/commentController.js';
 import { protect } from '../middlewares/authMiddleware.js';
 
 const router = Router();
@@ -12,6 +13,10 @@ const upload = multer({ storage });
 // Маршруты
 router.post('/', protect, upload.single('image'), createPost);
 router.get('/', getAllPosts);
+router.get('/:id', getPostById);
+router.post('/:id/like', protect, togglePostLike);
+router.post('/:postId/comments', protect, addComment);
+router.get('/:postId/comments', getPostComments);
 router.delete('/:id', protect, deletePost);
 
 export default router;

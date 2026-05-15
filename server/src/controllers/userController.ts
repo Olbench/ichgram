@@ -12,10 +12,17 @@ export const updateProfile = async (req: AuthRequest, res: Response): Promise<vo
         const user = await User.findById(req.user?._id);
 
         if (user) {
-            // Обновляем поля, если они пришли в теле запроса, иначе оставляем старые
-            user.username = req.body.username || user.username;
-            user.fullName = req.body.fullName || user.fullName;
-            user.bio = req.body.bio || user.bio;
+            if (req.body.username !== undefined) {
+                user.username = req.body.username;
+            }
+
+            if (req.body.fullName !== undefined) {
+                user.fullName = req.body.fullName;
+            }
+
+            if (req.body.bio !== undefined) {
+                user.bio = req.body.bio;
+            }
             
             // Если email меняется, стоит помнить, что он уникален (тут можно добавить проверку)
             if (req.body.email) {

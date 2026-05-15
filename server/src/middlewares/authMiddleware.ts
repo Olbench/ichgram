@@ -17,6 +17,12 @@ export const protect = async (
     next: NextFunction
 ): Promise<void> => {
     let token: string | undefined;
+    const secret = process.env.JWT_SECRET;
+
+    if (!secret) {
+        res.status(500).json({ message: 'Server misconfiguration: JWT secret is missing' });
+        return;
+    }
 
     if (req.headers.authorization?.startsWith('Bearer')) {
         try {
@@ -24,7 +30,7 @@ export const protect = async (
 
             const decoded = jwt.verify(
                 token!, 
-                process.env.JWT_SECRET || 'your_super_secret_key_123'
+                secret
             ) as DecodedToken;
 
             const user = await User.findById(decoded.id).select('-password');
