@@ -80,6 +80,20 @@ export const getUserByUsername = async (req: AuthRequest, res: Response): Promis
 };
 
 /**
+ * @desc    Получить список пользователей
+ * @route   GET /api/users
+ * @access  Private
+ */
+export const getUsersList = async (_req: AuthRequest, res: Response): Promise<void> => {
+    try {
+        const users = await User.find({}, '_id username fullName avatar').sort({ createdAt: -1 });
+        res.json(users);
+    } catch (error: any) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+/**
  * @desc    Загрузить аватар пользователя
  * @route   POST /api/users/avatar
  * @access  Private

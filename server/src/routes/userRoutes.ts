@@ -1,9 +1,11 @@
 import { Router } from 'express';
-import { updateProfile, getUserByUsername, updateAvatar } from '../controllers/userController.js';
+import { updateProfile, getUserByUsername, updateAvatar, getUsersList } from '../controllers/userController.js';
 import { protect } from '../middlewares/authMiddleware.js';
 import { upload } from '../middlewares/uploadMiddleware.js';
 
 const router = Router();
+
+router.get('/', protect, getUsersList);
 
 // Обновление профиля - защищенный маршрут
 router.put('/profile', protect, updateProfile);
