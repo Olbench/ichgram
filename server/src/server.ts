@@ -9,6 +9,7 @@ import postRoutes from './routes/postRoutes.js';
 import commentRoutes from './routes/commentRoutes.js';
 import likeRoutes from './routes/likeRoutes.js';
 import followRoutes from './routes/followRoutes.js';
+import searchRoutes from './routes/searchRoutes.js';
 import { errorHandler, notFound } from './middlewares/errorMiddleware.js';
 import { getErrorMessage } from './utils/error.js';
 
@@ -26,6 +27,7 @@ app.use(express.json());
 app.use('/api/comments', commentRoutes);
 app.use('/api/likes', likeRoutes);
 app.use('/api/follows', followRoutes);
+app.use('/api/search', searchRoutes);
 
 // Маршруты
 app.use('/api/auth', authRoutes);
