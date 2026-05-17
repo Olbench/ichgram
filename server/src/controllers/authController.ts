@@ -2,6 +2,8 @@ import type { Request, Response } from 'express';
 import { User } from '../models/UserModel.js';
 import { generateToken } from '../config/jwt.js';
 import type { AuthRequest } from '../middlewares/authMiddleware.ts';
+import { getErrorMessage } from '../utils/error.js';
+import { sendError, sendSuccess } from '../utils/response.js';
 
 export const registerUser = async (req: Request, res: Response): Promise<void> => {
     try {
@@ -9,7 +11,7 @@ export const registerUser = async (req: Request, res: Response): Promise<void> =
 
         const userExists = await User.findOne({ $or: [{ email }, { username }] });
         if (userExists) {
-             res.status(400).json({ message: 'User already exists' });
+             sendError(res, 'User already exists', 400, 'USER_EXISTS');
              return;
         }
 
@@ -21,17 +23,17 @@ export const registerUser = async (req: Request, res: Response): Promise<void> =
         });
 
         if (user) {
-            res.status(201).json({
+            sendSuccess(res, {
                 _id: user._id,
                 username: user.username,
                 email: user.email,
                 token: generateToken(String(user._id))
-            });
+            }, 201);
         } else {
-            res.status(400).json({ message: 'Invalid user data' });
+            sendError(res, 'Invalid user data', 400, 'INVALID_USER_DATA');
         }
-    } catch (error: any) {
-        res.status(500).json({ message: error.message });
+    } catch (error: unknown) {
+        sendError(res, getErrorMessage(error), 500, 'INTERNAL_ERROR');
     }
 };
 
@@ -42,31 +44,31 @@ export const loginUser = async (req: Request, res: Response): Promise<void> => {
         const user = await User.findOne({ email }).select('+password');
 
         if (user && (await user.comparePassword(password))) {
-            res.json({
+            sendSuccess(res, {
                 _id: user._id,
                 username: user.username,
                 email: user.email,
                 token: generateToken(String(user._id))
             });
         } else {
-            res.status(401).json({ message: 'Invalid email or password' });
+            sendError(res, 'Invalid email or password', 401, 'INVALID_CREDENTIALS');
         }
-    } catch (error: any) {
-        res.status(500).json({ message: error.message });
+    } catch (error: unknown) {
+        sendError(res, getErrorMessage(error), 500, 'INTERNAL_ERROR');
     }
 };
 
 export const getMe = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
         if (!req.user) {
-            res.status(401).json({ message: 'Not authorized' });
+            sendError(res, 'Not authorized', 401, 'UNAUTHORIZED');
             return;
         }
 
         const user = await User.findById(req.user._id);
 
         if (user) {
-            res.json({
+            sendSuccess(res, {
                 _id: user._id,
                 username: user.username,
                 email: user.email,
@@ -75,9 +77,9 @@ export const getMe = async (req: AuthRequest, res: Response): Promise<void> => {
                 avatar: user.avatar
             });
         } else {
-            res.status(404).json({ message: 'User not found' });
+            sendError(res, 'User not found', 404, 'USER_NOT_FOUND');
         }
-    } catch (error: any) {
-        res.status(500).json({ message: error.message });
+    } catch (error: unknown) {
+        sendError(res, getErrorMessage(error), 500, 'INTERNAL_ERROR');
     }
 };

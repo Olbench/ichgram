@@ -1,8 +1,11 @@
 import type { Response } from 'express';
+import type { UploadApiResponse } from 'cloudinary';
 import { Post } from '../models/PostModel.js';
 import { Like } from '../models/LikeModel.js';
 import cloudinary from '../config/cloudinary.js';
 import type { AuthRequest } from '../middlewares/authMiddleware.js';
+import { getErrorMessage } from '../utils/error.js';
+import { sendError, sendSuccess } from '../utils/response.js';
 
 /**
  * @desc    Создать новый пост
@@ -15,19 +18,19 @@ export const createPost = async (req: AuthRequest, res: Response): Promise<void>
 
         // 1. Проверяем наличие пользователя (защита для TS)
         if (!req.user) {
-            res.status(401).json({ message: 'Not authorized' });
+            sendError(res, 'Not authorized', 401, 'UNAUTHORIZED');
             return;
         }
 
         // 2. Проверяем наличие файла
         if (!req.file) {
-            res.status(400).json({ message: 'Please upload an image' });
+            sendError(res, 'Please upload an image', 400, 'VALIDATION_ERROR');
             return;
         }
 
         // 3. Загружаем буфер файла в Cloudinary
         // Используем Promise для загрузки потока
-        const uploadResponse = await new Promise((resolve, reject) => {
+        const uploadResponse = await new Promise<UploadApiResponse>((resolve, reject) => {
             const uploadStream = cloudinary.uploader.upload_stream(
                 { folder: 'posts' },
                 (error, result) => {
@@ -41,14 +44,14 @@ export const createPost = async (req: AuthRequest, res: Response): Promise<void>
         // 4. Создаем пост
         // Используем req.user._id (без знака вопроса), так как мы выше проверили его наличие
         const post = await Post.create({
-            author: req.user._id as any, 
-            image: (uploadResponse as any).secure_url,
+            author: req.user._id,
+            image: uploadResponse.secure_url,
             caption
         });
 
-        res.status(201).json(post);
-    } catch (error: any) {
-        res.status(500).json({ message: error.message });
+        sendSuccess(res, post, 201);
+    } catch (error: unknown) {
+        sendError(res, getErrorMessage(error), 500, 'INTERNAL_ERROR');
     }
 };
 
@@ -60,9 +63,13 @@ export const createPost = async (req: AuthRequest, res: Response): Promise<void>
 export const togglePostLike = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
         const postId = req.params.id;
+        if (!postId || Array.isArray(postId)) {
+            sendError(res, 'Invalid post id', 400, 'INVALID_ID');
+            return;
+        }
         
         if (!req.user) {
-            res.status(401).json({ message: 'Not authorized' });
+            sendError(res, 'Not authorized', 401, 'UNAUTHORIZED');
             return;
         }
         
@@ -71,13 +78,13 @@ export const togglePostLike = async (req: AuthRequest, res: Response): Promise<v
         const post = await Post.findById(postId);
         
         if (!post) {
-            res.status(404).json({ message: 'Post not found' });
+            sendError(res, 'Post not found', 404, 'POST_NOT_FOUND');
             return;
         }
 
         const existingLike = await Like.findOne({
-            user: userId as any,
-            targetId: postId as any,
+            user: userId,
+            targetId: postId,
             targetType: 'Post'
         });
 
@@ -85,19 +92,19 @@ export const togglePostLike = async (req: AuthRequest, res: Response): Promise<v
             await existingLike.deleteOne();
             post.likesCount = Math.max(0, post.likesCount - 1);
             await post.save();
-            res.json({ liked: false, likesCount: post.likesCount });
+            sendSuccess(res, { liked: false, likesCount: post.likesCount });
         } else {
             await Like.create({
-                user: userId as any,
-                targetId: postId as any,
+                user: userId,
+                targetId: postId,
                 targetType: 'Post'
             });
             post.likesCount += 1;
             await post.save();
-            res.json({ liked: true, likesCount: post.likesCount });
+            sendSuccess(res, { liked: true, likesCount: post.likesCount });
         }
-    } catch (error: any) {
-        res.status(500).json({ message: error.message });
+    } catch (error: unknown) {
+        sendError(res, getErrorMessage(error), 500, 'INTERNAL_ERROR');
     }
 };
 
@@ -108,14 +115,20 @@ export const togglePostLike = async (req: AuthRequest, res: Response): Promise<v
  */
 export const getPostById = async (_req: AuthRequest, res: Response): Promise<void> => {
     try {
-        const post = await Post.findById(_req.params.id).populate('author', 'username avatar');
-        if (!post) {
-            res.status(404).json({ message: 'Post not found' });
+        const postId = _req.params.id;
+        if (!postId || Array.isArray(postId)) {
+            sendError(res, 'Invalid post id', 400, 'INVALID_ID');
             return;
         }
-        res.json(post);
-    } catch (error: any) {
-        res.status(500).json({ message: error.message });
+
+        const post = await Post.findById(postId).populate('author', 'username avatar');
+        if (!post) {
+            sendError(res, 'Post not found', 404, 'POST_NOT_FOUND');
+            return;
+        }
+        sendSuccess(res, post);
+    } catch (error: unknown) {
+        sendError(res, getErrorMessage(error), 500, 'INTERNAL_ERROR');
     }
 };
 
@@ -129,9 +142,9 @@ export const getAllPosts = async (_req: AuthRequest, res: Response): Promise<voi
         const posts = await Post.find()
             .populate('author', 'username avatar')
             .sort({ createdAt: -1 });
-        res.json(posts);
-    } catch (error: any) {
-        res.status(500).json({ message: error.message });
+        sendSuccess(res, posts);
+    } catch (error: unknown) {
+        sendError(res, getErrorMessage(error), 500, 'INTERNAL_ERROR');
     }
 };
 
@@ -142,27 +155,33 @@ export const getAllPosts = async (_req: AuthRequest, res: Response): Promise<voi
  */
 export const deletePost = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
-        if (!req.user) {
-            res.status(401).json({ message: 'Not authorized' });
+        const postId = req.params.id;
+        if (!postId || Array.isArray(postId)) {
+            sendError(res, 'Invalid post id', 400, 'INVALID_ID');
             return;
         }
 
-        const post = await Post.findById(req.params.id);
+        if (!req.user) {
+            sendError(res, 'Not authorized', 401, 'UNAUTHORIZED');
+            return;
+        }
+
+        const post = await Post.findById(postId);
 
         if (!post) {
-            res.status(404).json({ message: 'Post not found' });
+            sendError(res, 'Post not found', 404, 'POST_NOT_FOUND');
             return;
         }
 
         // Проверяем, что удаляет именно автор
         if (post.author.toString() !== req.user._id.toString()) {
-            res.status(401).json({ message: 'User not authorized to delete this post' });
+            sendError(res, 'User not authorized to delete this post', 401, 'UNAUTHORIZED');
             return;
         }
 
         await post.deleteOne();
-        res.json({ message: 'Post removed' });
-    } catch (error: any) {
-        res.status(500).json({ message: error.message });
+        sendSuccess(res, { message: 'Post removed' });
+    } catch (error: unknown) {
+        sendError(res, getErrorMessage(error), 500, 'INTERNAL_ERROR');
     }
 };

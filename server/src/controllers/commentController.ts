@@ -3,6 +3,8 @@ import { Comment } from '../models/CommentModel.js';
 import { Post } from '../models/PostModel.js';
 import { Like } from '../models/LikeModel.js';
 import type { AuthRequest } from '../middlewares/authMiddleware.js';
+import { getErrorMessage } from '../utils/error.js';
+import { sendError, sendSuccess } from '../utils/response.js';
 
 /**
  * @desc    Добавить комментарий к посту
@@ -12,22 +14,32 @@ import type { AuthRequest } from '../middlewares/authMiddleware.js';
 export const addComment = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
         const { text } = req.body;
-        const { postId } = req.params;
+        const postId = req.params.postId;
 
         if (!text) {
-            res.status(400).json({ message: 'Comment text is required' });
+            sendError(res, 'Comment text is required', 400, 'VALIDATION_ERROR');
+            return;
+        }
+
+        if (!postId || Array.isArray(postId)) {
+            sendError(res, 'Invalid post id', 400, 'INVALID_ID');
+            return;
+        }
+
+        if (!req.user) {
+            sendError(res, 'Not authorized', 401, 'UNAUTHORIZED');
             return;
         }
 
         const post = await Post.findById(postId);
         if (!post) {
-            res.status(404).json({ message: 'Post not found' });
+            sendError(res, 'Post not found', 404, 'POST_NOT_FOUND');
             return;
         }
 
         const comment = await Comment.create({
-            post: postId as any,
-            author: req.user?._id as any,
+            post: postId,
+            author: req.user._id,
             text
         });
 
@@ -38,9 +50,9 @@ export const addComment = async (req: AuthRequest, res: Response): Promise<void>
         // Подгружаем инфо об авторе для ответа
         await comment.populate('author', 'username avatar');
 
-        res.status(201).json(comment);
-    } catch (error: any) {
-        res.status(500).json({ message: error.message });
+        sendSuccess(res, comment, 201);
+    } catch (error: unknown) {
+        sendError(res, getErrorMessage(error), 500, 'INTERNAL_ERROR');
     }
 };
 
@@ -51,20 +63,20 @@ export const addComment = async (req: AuthRequest, res: Response): Promise<void>
  */
 export const getPostComments = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
-        const { postId } = req.params;
+        const postId = req.params.postId;
         
-        if (!postId) {
-            res.status(400).json({ message: "Post ID is required" });
+        if (!postId || Array.isArray(postId)) {
+            sendError(res, 'Invalid post id', 400, 'INVALID_ID');
             return;
         }
         
-        const comments = await Comment.find({ post: postId as any })
+        const comments = await Comment.find({ post: postId })
             .populate('author', 'username avatar')
             .sort({ createdAt: -1 });
 
-        res.json(comments);
-    } catch (error: any) {
-        res.status(500).json({ message: error.message });
+        sendSuccess(res, comments);
+    } catch (error: unknown) {
+        sendError(res, getErrorMessage(error), 500, 'INTERNAL_ERROR');
     }
 };
 
@@ -75,22 +87,28 @@ export const getPostComments = async (req: AuthRequest, res: Response): Promise<
  */
 export const deleteComment = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
-        const comment = await Comment.findById(req.params.id);
+        const commentId = req.params.id;
+        if (!commentId || Array.isArray(commentId)) {
+            sendError(res, 'Invalid comment id', 400, 'INVALID_ID');
+            return;
+        }
+
+        const comment = await Comment.findById(commentId);
 
         if (!comment) {
-            res.status(404).json({ message: 'Comment not found' });
+            sendError(res, 'Comment not found', 404, 'COMMENT_NOT_FOUND');
             return;
         }
 
         // КРИТИЧЕСКИ ВАЖНО: проверка на наличие пользователя
         if (!req.user) {
-            res.status(401).json({ message: 'Not authorized' });
+            sendError(res, 'Not authorized', 401, 'UNAUTHORIZED');
             return;
         }
 
         // Проверка авторства (или автор поста тоже может удалять, но пока только автор коммента)
         if (comment.author.toString() !== req.user._id.toString()) {
-            res.status(401).json({ message: 'Not authorized to delete this comment' });
+            sendError(res, 'Not authorized to delete this comment', 401, 'UNAUTHORIZED');
             return;
         }
 
@@ -101,9 +119,9 @@ export const deleteComment = async (req: AuthRequest, res: Response): Promise<vo
         }
 
         await comment.deleteOne();
-        res.json({ message: 'Comment removed' });
-    } catch (error: any) {
-        res.status(500).json({ message: error.message });
+        sendSuccess(res, { message: 'Comment removed' });
+    } catch (error: unknown) {
+        sendError(res, getErrorMessage(error), 500, 'INTERNAL_ERROR');
     }
 };
 
@@ -115,23 +133,28 @@ export const deleteComment = async (req: AuthRequest, res: Response): Promise<vo
 export const toggleCommentLike = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
         const commentId = req.params.id;
+        if (!commentId || Array.isArray(commentId)) {
+            sendError(res, 'Invalid comment id', 400, 'INVALID_ID');
+            return;
+        }
+
         const userId = req.user?._id;
 
         // КРИТИЧЕСКИ ВАЖНО: проверка на наличие пользователя
         if (!userId) {
-            res.status(401).json({ message: "Unauthorized" });
+            sendError(res, 'Unauthorized', 401, 'UNAUTHORIZED');
             return;
         }
         
         const comment = await Comment.findById(commentId);
         if (!comment) {
-            res.status(404).json({ message: 'Comment not found' });
+            sendError(res, 'Comment not found', 404, 'COMMENT_NOT_FOUND');
             return;
         }
 
         const existingLike = await Like.findOne({
-            user: userId as any,
-            targetId: commentId as any,
+            user: userId,
+            targetId: commentId,
             targetType: 'Comment'
         });
 
@@ -139,18 +162,18 @@ export const toggleCommentLike = async (req: AuthRequest, res: Response): Promis
             await existingLike.deleteOne();
             comment.likesCount = Math.max(0, comment.likesCount - 1);
             await comment.save();
-            res.json({ liked: false, likesCount: comment.likesCount });
+            sendSuccess(res, { liked: false, likesCount: comment.likesCount });
         } else {
             await Like.create({
-                user: userId as any,
-                targetId: commentId as any,
+                user: userId,
+                targetId: commentId,
                 targetType: 'Comment'
             });
             comment.likesCount += 1;
             await comment.save();
-            res.json({ liked: true, likesCount: comment.likesCount });
+            sendSuccess(res, { liked: true, likesCount: comment.likesCount });
         }
-    } catch (error: any) {
-        res.status(500).json({ message: error.message });
+    } catch (error: unknown) {
+        sendError(res, getErrorMessage(error), 500, 'INTERNAL_ERROR');
     }
 };

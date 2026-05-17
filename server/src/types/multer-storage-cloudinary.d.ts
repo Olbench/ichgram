@@ -1,21 +1,26 @@
 declare module 'multer-storage-cloudinary' {
   import { StorageEngine } from 'multer';
-  import { ConfigOptions } from 'cloudinary';
+  import type { Request } from 'express';
+  import type { v2 as CloudinaryV2 } from 'cloudinary';
+
+  interface ParamsConfig {
+    folder?: string;
+    format?: string;
+    allowed_formats?: string[];
+    public_id?: string;
+    [key: string]: unknown;
+  }
 
   interface Options {
-    cloudinary: any; // Можно уточнить до v2 ConfigOptions, если используете новую версию
-    params?: {
-      folder?: string;
-      format?: string;
-      allowed_formats?: string[];
-      public_id?: (req: any, file: any) => string;
-      [key: string]: any;
-    };
+    cloudinary: typeof CloudinaryV2;
+    params?:
+      | ParamsConfig
+      | ((req: Request, file: Express.Multer.File) => Promise<ParamsConfig> | ParamsConfig);
   }
 
   export class CloudinaryStorage implements StorageEngine {
     constructor(options: Options);
-    _handleFile(req: any, file: any, callback: any): void;
-    _removeFile(req: any, file: any, callback: any): void;
+    _handleFile: StorageEngine['_handleFile'];
+    _removeFile: StorageEngine['_removeFile'];
   }
 }

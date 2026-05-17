@@ -1,10 +1,10 @@
 import type { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { User, type IUser } from '../models/UserModel.js';
+import { sendError } from '../utils/response.js';
 
 export interface AuthRequest extends Request {
     user?: IUser;
-    file?: any; // Для работы с загруженными файлами (Multer)
 }
 
 interface DecodedToken {
@@ -20,7 +20,7 @@ export const protect = async (
     const secret = process.env.JWT_SECRET;
 
     if (!secret) {
-        res.status(500).json({ message: 'Server misconfiguration: JWT secret is missing' });
+        sendError(res, 'Server misconfiguration: JWT secret is missing', 500, 'INTERNAL_ERROR');
         return;
     }
 
@@ -36,7 +36,7 @@ export const protect = async (
             const user = await User.findById(decoded.id).select('-password');
             
             if (!user) {
-                res.status(401).json({ message: 'Not authorized, user not found' });
+                sendError(res, 'Not authorized, user not found', 401, 'UNAUTHORIZED');
                 return;
             }
 
@@ -45,12 +45,12 @@ export const protect = async (
             return;
         } catch (error) {
             console.error('Auth Middleware Error:', error);
-            res.status(401).json({ message: 'Not authorized, token failed' });
+            sendError(res, 'Not authorized, token failed', 401, 'UNAUTHORIZED');
             return;
         }
     }
 
     if (!token) {
-        res.status(401).json({ message: 'Not authorized, no token' });
+        sendError(res, 'Not authorized, no token', 401, 'UNAUTHORIZED');
     }
 };

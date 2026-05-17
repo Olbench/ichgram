@@ -8,6 +8,9 @@ import userRoutes from './routes/userRoutes.js';
 import postRoutes from './routes/postRoutes.js';
 import commentRoutes from './routes/commentRoutes.js';
 import likeRoutes from './routes/likeRoutes.js';
+import followRoutes from './routes/followRoutes.js';
+import { errorHandler, notFound } from './middlewares/errorMiddleware.js';
+import { getErrorMessage } from './utils/error.js';
 
 
 // dns.setServers(["8.8.8.8", "1.1.1.1"]);
@@ -22,6 +25,7 @@ app.use(cors());
 app.use(express.json());
 app.use('/api/comments', commentRoutes);
 app.use('/api/likes', likeRoutes);
+app.use('/api/follows', followRoutes);
 
 // Маршруты
 app.use('/api/auth', authRoutes);
@@ -32,6 +36,9 @@ app.get('/', (_req, res) => {
     res.json({ message: 'Main page of InstaClone API' });
 });
 
+app.use(notFound);
+app.use(errorHandler);
+
 // Запуск сервера
 const start = async () => {
     try {
@@ -39,8 +46,8 @@ const start = async () => {
         app.listen(PORT, () => {
             console.log(`Server running on ${BASE_URL}`);
         });
-    } catch (error: any) {
-        console.error(`Error starting server: ${error.message}`);
+    } catch (error: unknown) {
+        console.error(`Error starting server: ${getErrorMessage(error)}`);
     }
 };
 

@@ -1,6 +1,8 @@
 import type { Response } from 'express';
 import { User } from '../models/UserModel.js';
 import type { AuthRequest } from '../middlewares/authMiddleware.ts';
+import { getErrorMessage, isMongoDuplicateKeyError } from '../utils/error.js';
+import { sendError, sendSuccess } from '../utils/response.js';
 
 /**
  * @desc    Обновить профиль пользователя (текстовые поля)
@@ -31,7 +33,7 @@ export const updateProfile = async (req: AuthRequest, res: Response): Promise<vo
 
             const updatedUser = await user.save();
 
-            res.json({
+            sendSuccess(res, {
                 _id: updatedUser._id,
                 username: updatedUser.username,
                 email: updatedUser.email,
@@ -40,15 +42,15 @@ export const updateProfile = async (req: AuthRequest, res: Response): Promise<vo
                 avatar: updatedUser.avatar,
             });
         } else {
-            res.status(404).json({ message: 'User not found' });
+            sendError(res, 'User not found', 404, 'USER_NOT_FOUND');
         }
-    } catch (error: any) {
+    } catch (error: unknown) {
         // Если ошибка дубликата (например, такой username уже занят)
-        if (error.code === 11000) {
-            res.status(400).json({ message: 'Username or Email already exists' });
+        if (isMongoDuplicateKeyError(error)) {
+            sendError(res, 'Username or Email already exists', 400, 'DUPLICATE_KEY');
             return;
         }
-        res.status(500).json({ message: error.message });
+        sendError(res, getErrorMessage(error), 500, 'INTERNAL_ERROR');
     }
 };
 
@@ -63,19 +65,19 @@ export const getUserByUsername = async (req: AuthRequest, res: Response): Promis
 
         // Проверяем, что username передан
         if (!username) {
-            res.status(400).json({ message: 'Username is required' });
+            sendError(res, 'Username is required', 400, 'VALIDATION_ERROR');
             return;
         }
 
         const user = await User.findOne({ username });
 
         if (user) {
-            res.json(user);
+            sendSuccess(res, user);
         } else {
-            res.status(404).json({ message: 'User not found' });
+            sendError(res, 'User not found', 404, 'USER_NOT_FOUND');
         }
-    } catch (error: any) {
-        res.status(500).json({ message: error.message });
+    } catch (error: unknown) {
+        sendError(res, getErrorMessage(error), 500, 'INTERNAL_ERROR');
     }
 };
 
@@ -87,9 +89,9 @@ export const getUserByUsername = async (req: AuthRequest, res: Response): Promis
 export const getUsersList = async (_req: AuthRequest, res: Response): Promise<void> => {
     try {
         const users = await User.find({}, '_id username fullName avatar').sort({ createdAt: -1 });
-        res.json(users);
-    } catch (error: any) {
-        res.status(500).json({ message: error.message });
+        sendSuccess(res, users);
+    } catch (error: unknown) {
+        sendError(res, getErrorMessage(error), 500, 'INTERNAL_ERROR');
     }
 };
 
@@ -101,7 +103,7 @@ export const getUsersList = async (_req: AuthRequest, res: Response): Promise<vo
 export const updateAvatar = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
         if (!req.file) {
-            res.status(400).json({ message: 'Please upload an image' });
+            sendError(res, 'Please upload an image', 400, 'VALIDATION_ERROR');
             return;
         }
 
@@ -109,17 +111,17 @@ export const updateAvatar = async (req: AuthRequest, res: Response): Promise<voi
 
         if (user) {
             // URL изображения из Cloudinary
-            user.avatar = (req.file as any).path; 
+            user.avatar = req.file.path || '';
             const updatedUser = await user.save();
 
-            res.json({
+            sendSuccess(res, {
                 _id: updatedUser._id,
                 avatar: updatedUser.avatar,
             });
         } else {
-            res.status(404).json({ message: 'User not found' });
+            sendError(res, 'User not found', 404, 'USER_NOT_FOUND');
         }
-    } catch (error: any) {
-        res.status(500).json({ message: error.message });
+    } catch (error: unknown) {
+        sendError(res, getErrorMessage(error), 500, 'INTERNAL_ERROR');
     }
 };
