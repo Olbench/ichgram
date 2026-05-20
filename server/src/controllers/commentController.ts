@@ -43,12 +43,23 @@ export const addComment = async (req: AuthRequest, res: Response): Promise<void>
             text
         });
 
-        // Увеличиваем счетчик комментариев у поста
-        post.commentsCount += 1;
-        await post.save();
+        // Use atomic operation to increment comment count
+        await Post.findByIdAndUpdate(postId, { $inc: { commentsCount: 1 } });
 
         // Подгружаем инфо об авторе для ответа
         await comment.populate('author', 'username avatar');
+
+        // Create notification if not commenting on own post
+        if (post.author.toString() !== req.user._id.toString()) {
+            const { createNotification } = await import('./notificationController.js');
+            await createNotification(
+                post.author.toString(),
+                'comment',
+                `${req.user.username} commented on your post`,
+                req.user._id.toString(),
+                postId
+            );
+        }
 
         sendSuccess(res, comment, 201);
     } catch (error: unknown) {
@@ -74,7 +85,26 @@ export const getPostComments = async (req: AuthRequest, res: Response): Promise<
             .populate('author', 'username avatar')
             .sort({ createdAt: -1 });
 
-        sendSuccess(res, comments);
+        // Add likedByMe for each comment
+        const commentsWithLikes = await Promise.all(
+            comments.map(async (comment) => {
+                let likedByMe = false;
+                if (req.user) {
+                    const like = await Like.findOne({
+                        user: req.user._id,
+                        targetId: comment._id,
+                        targetType: 'Comment'
+                    });
+                    likedByMe = !!like;
+                }
+                return {
+                    ...comment.toObject(),
+                    likedByMe
+                };
+            })
+        );
+
+        sendSuccess(res, commentsWithLikes);
     } catch (error: unknown) {
         sendError(res, getErrorMessage(error), 500, 'INTERNAL_ERROR');
     }
@@ -112,11 +142,10 @@ export const deleteComment = async (req: AuthRequest, res: Response): Promise<vo
             return;
         }
 
-        const post = await Post.findById(comment.post);
-        if (post) {
-            post.commentsCount = Math.max(0, post.commentsCount - 1);
-            await post.save();
-        }
+        const postId = comment.post;
+        
+        // Use atomic operation to decrement comment count
+        await Post.findByIdAndUpdate(postId, { $inc: { commentsCount: -1 } });
 
         await comment.deleteOne();
         sendSuccess(res, { message: 'Comment removed' });
@@ -160,18 +189,20 @@ export const toggleCommentLike = async (req: AuthRequest, res: Response): Promis
 
         if (existingLike) {
             await existingLike.deleteOne();
-            comment.likesCount = Math.max(0, comment.likesCount - 1);
-            await comment.save();
-            sendSuccess(res, { liked: false, likesCount: comment.likesCount });
+            // Use atomic operation to decrement
+            await Comment.findByIdAndUpdate(commentId, { $inc: { likesCount: -1 } });
+            const updatedComment = await Comment.findById(commentId);
+            sendSuccess(res, { liked: false, likesCount: updatedComment?.likesCount || 0 });
         } else {
             await Like.create({
                 user: userId,
                 targetId: commentId,
                 targetType: 'Comment'
             });
-            comment.likesCount += 1;
-            await comment.save();
-            sendSuccess(res, { liked: true, likesCount: comment.likesCount });
+            // Use atomic operation to increment
+            await Comment.findByIdAndUpdate(commentId, { $inc: { likesCount: 1 } });
+            const updatedComment = await Comment.findById(commentId);
+            sendSuccess(res, { liked: true, likesCount: updatedComment?.likesCount || 0 });
         }
     } catch (error: unknown) {
         sendError(res, getErrorMessage(error), 500, 'INTERNAL_ERROR');

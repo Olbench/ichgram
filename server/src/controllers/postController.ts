@@ -90,18 +90,33 @@ export const togglePostLike = async (req: AuthRequest, res: Response): Promise<v
 
         if (existingLike) {
             await existingLike.deleteOne();
-            post.likesCount = Math.max(0, post.likesCount - 1);
-            await post.save();
-            sendSuccess(res, { liked: false, likesCount: post.likesCount });
+            // Use atomic operation to decrement
+            await Post.findByIdAndUpdate(postId, { $inc: { likesCount: -1 } });
+            const updatedPost = await Post.findById(postId);
+            sendSuccess(res, { liked: false, likesCount: updatedPost?.likesCount || 0 });
         } else {
             await Like.create({
                 user: userId,
                 targetId: postId,
                 targetType: 'Post'
             });
-            post.likesCount += 1;
-            await post.save();
-            sendSuccess(res, { liked: true, likesCount: post.likesCount });
+            // Use atomic operation to increment
+            await Post.findByIdAndUpdate(postId, { $inc: { likesCount: 1 } });
+            const updatedPost = await Post.findById(postId);
+            
+            // Create notification if not liking own post
+            if (post.author.toString() !== userId.toString()) {
+                const { createNotification } = await import('./notificationController.js');
+                await createNotification(
+                    post.author.toString(),
+                    'like',
+                    `${req.user.username} liked your post`,
+                    userId.toString(),
+                    postId
+                );
+            }
+            
+            sendSuccess(res, { liked: true, likesCount: updatedPost?.likesCount || 0 });
         }
     } catch (error: unknown) {
         sendError(res, getErrorMessage(error), 500, 'INTERNAL_ERROR');
@@ -113,9 +128,9 @@ export const togglePostLike = async (req: AuthRequest, res: Response): Promise<v
  * @route   GET /api/posts/:id
  * @access  Public
  */
-export const getPostById = async (_req: AuthRequest, res: Response): Promise<void> => {
+export const getPostById = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
-        const postId = _req.params.id;
+        const postId = req.params.id;
         if (!postId || Array.isArray(postId)) {
             sendError(res, 'Invalid post id', 400, 'INVALID_ID');
             return;
@@ -126,7 +141,24 @@ export const getPostById = async (_req: AuthRequest, res: Response): Promise<voi
             sendError(res, 'Post not found', 404, 'POST_NOT_FOUND');
             return;
         }
-        sendSuccess(res, post);
+
+        // Check if current user liked this post
+        let likedByMe = false;
+        if (req.user) {
+            const like = await Like.findOne({
+                user: req.user._id,
+                targetId: postId,
+                targetType: 'Post'
+            });
+            likedByMe = !!like;
+        }
+
+        const postWithLike = {
+            ...post.toObject(),
+            likedByMe
+        };
+
+        sendSuccess(res, postWithLike);
     } catch (error: unknown) {
         sendError(res, getErrorMessage(error), 500, 'INTERNAL_ERROR');
     }
@@ -137,12 +169,56 @@ export const getPostById = async (_req: AuthRequest, res: Response): Promise<voi
  * @route   GET /api/posts
  * @access  Public/Private
  */
-export const getAllPosts = async (_req: AuthRequest, res: Response): Promise<void> => {
+export const getAllPosts = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
-        const posts = await Post.find()
+        const limit = Number.parseInt(req.query.limit as string) || 20;
+        const cursor = req.query.cursor as string;
+
+        const query: any = {};
+        if (cursor) {
+            query._id = { $lt: cursor };
+        }
+
+        const posts = await Post.find(query)
             .populate('author', 'username avatar')
-            .sort({ createdAt: -1 });
-        sendSuccess(res, posts);
+            .sort({ createdAt: -1 })
+            .limit(limit + 1);
+
+        // Add likedByMe for each post
+        const postsWithLikes = await Promise.all(
+            posts.map(async (post) => {
+                let likedByMe = false;
+                if (req.user) {
+                    const like = await Like.findOne({
+                        user: req.user._id,
+                        targetId: post._id,
+                        targetType: 'Post'
+                    });
+                    likedByMe = !!like;
+                }
+                const postObj = post.toObject();
+                return {
+                    ...postObj,
+                    likedByMe
+                };
+            })
+        );
+
+        const hasMore = postsWithLikes.length > limit;
+        const postsToReturn = hasMore ? postsWithLikes.slice(0, limit) : postsWithLikes;
+        let nextCursor: string | null = null;
+        if (hasMore && postsToReturn.length > 0) {
+            const lastPost = postsToReturn[postsToReturn.length - 1];
+            if (lastPost && lastPost._id) {
+                nextCursor = String(lastPost._id);
+            }
+        }
+
+        sendSuccess(res, {
+            posts: postsToReturn,
+            hasMore,
+            nextCursor,
+        });
     } catch (error: unknown) {
         sendError(res, getErrorMessage(error), 500, 'INTERNAL_ERROR');
     }
@@ -181,6 +257,108 @@ export const deletePost = async (req: AuthRequest, res: Response): Promise<void>
 
         await post.deleteOne();
         sendSuccess(res, { message: 'Post removed' });
+    } catch (error: unknown) {
+        sendError(res, getErrorMessage(error), 500, 'INTERNAL_ERROR');
+    }
+};
+
+/**
+ * @desc    Get posts by username
+ * @route   GET /api/users/:username/posts
+ * @access  Public
+ */
+export const getUserPosts = async (req: AuthRequest, res: Response): Promise<void> => {
+    try {
+        const { username } = req.params;
+
+        if (!username) {
+            sendError(res, 'Username is required', 400, 'VALIDATION_ERROR');
+            return;
+        }
+
+        // Find user by username
+        const { User } = await import('../models/UserModel.js');
+        const user = await User.findOne({ username });
+
+        if (!user) {
+            sendError(res, 'User not found', 404, 'USER_NOT_FOUND');
+            return;
+        }
+
+        // Get user's posts
+        const posts = await Post.find({ author: user._id })
+            .populate('author', 'username avatar')
+            .sort({ createdAt: -1 });
+
+        // Add likedByMe for each post
+        const postsWithLikes = await Promise.all(
+            posts.map(async (post) => {
+                let likedByMe = false;
+                if (req.user) {
+                    const like = await Like.findOne({
+                        user: req.user._id,
+                        targetId: post._id,
+                        targetType: 'Post'
+                    });
+                    likedByMe = !!like;
+                }
+                return {
+                    ...post.toObject(),
+                    likedByMe
+                };
+            })
+        );
+
+        sendSuccess(res, postsWithLikes);
+    } catch (error: unknown) {
+        sendError(res, getErrorMessage(error), 500, 'INTERNAL_ERROR');
+    }
+};
+
+/**
+ * @desc    Update post caption
+ * @route   PUT /api/posts/:id
+ * @access  Private
+ */
+export const updatePost = async (req: AuthRequest, res: Response): Promise<void> => {
+    try {
+        const postId = req.params.id;
+        const { caption } = req.body as { caption?: string };
+
+        if (!postId || Array.isArray(postId)) {
+            sendError(res, 'Invalid post id', 400, 'INVALID_ID');
+            return;
+        }
+
+        if (!req.user) {
+            sendError(res, 'Not authorized', 401, 'UNAUTHORIZED');
+            return;
+        }
+
+        if (caption === undefined) {
+            sendError(res, 'Caption is required', 400, 'VALIDATION_ERROR');
+            return;
+        }
+
+        const post = await Post.findById(postId);
+
+        if (!post) {
+            sendError(res, 'Post not found', 404, 'POST_NOT_FOUND');
+            return;
+        }
+
+        // Check if user is the author
+        if (post.author.toString() !== req.user._id.toString()) {
+            sendError(res, 'Not authorized to edit this post', 401, 'UNAUTHORIZED');
+            return;
+        }
+
+        post.caption = caption;
+        const updatedPost = await post.save();
+
+        await updatedPost.populate('author', 'username avatar');
+
+        sendSuccess(res, updatedPost);
     } catch (error: unknown) {
         sendError(res, getErrorMessage(error), 500, 'INTERNAL_ERROR');
     }

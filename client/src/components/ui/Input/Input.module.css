@@ -1,0 +1,30 @@
+.field {
+  display: grid;
+  gap: 7px;
+  text-align: left;
+  color: #374151;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.input {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 0 12px;
+  background: #ffffff;
+  color: #111827;
+  font: inherit;
+  font-weight: 500;
+}
+
+.input:focus {
+  border-color: #111827;
+  outline: 3px solid rgba(17, 24, 39, 0.12);
+}
+
+.error {
+  color: #b91c1c;
+  font-weight: 600;
+}

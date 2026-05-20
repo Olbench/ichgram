@@ -1,0 +1,293 @@
+.card {
+  display: grid;
+  gap: 8px;
+  border-bottom: 1px solid #dbdbdb;
+  padding-bottom: 16px;
+  max-width: 470px;
+}
+
+.header,
+.author,
+.actions,
+.comment,
+.commentForm {
+  display: flex;
+  align-items: center;
+}
+
+.header {
+  justify-content: space-between;
+  padding: 0;
+  margin-bottom: 4px;
+}
+
+.author {
+  gap: 10px;
+  color: #262626;
+  text-decoration: none;
+}
+
+.avatarWithRing {
+  position: relative;
+  padding: 2px;
+  background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.avatarWithRing::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  background: white;
+  border-radius: 50%;
+  z-index: 0;
+}
+
+.avatarWithRing > * {
+  position: relative;
+  z-index: 1;
+}
+
+.authorMeta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.authorMeta strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: #262626;
+}
+
+.authorMeta small {
+  color: #8e8e8e;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.authorMeta span {
+  color: #8e8e8e;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.followButton {
+  border: 0;
+  background: transparent;
+  color: #0095f6;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 0;
+}
+
+.followButton:hover {
+  color: #00376b;
+}
+
+.followButton:active {
+  opacity: 0.7;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  max-width: 470px;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 3px;
+  background: #f3f4f6;
+}
+
+.actions {
+  gap: 12px;
+  padding: 6px 0 4px;
+}
+
+.iconButton {
+  display: flex;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  place-items: center;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #262626;
+  cursor: pointer;
+  transition: opacity 0.2s;
+  padding: 0;
+}
+
+.iconButton:hover {
+  opacity: 0.6;
+}
+
+.iconButton.liked {
+  color: #ed4956;
+}
+
+.iconButton img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.body {
+  display: grid;
+  gap: 6px;
+  padding: 0;
+}
+
+.body strong {
+  color: #262626;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.body p {
+  margin: 0;
+  color: #262626;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.caption {
+  display: flex;
+  gap: 5px;
+}
+
+.caption a {
+  color: #262626;
+  font-weight: 600;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.caption span {
+  color: #262626;
+  font-weight: 400;
+  word-break: break-word;
+}
+
+.commentsToggle {
+  width: fit-content;
+  border: 0;
+  background: transparent;
+  color: #8e8e8e;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 400;
+  cursor: pointer;
+  line-height: 1.4;
+}
+
+.commentsToggle:hover {
+  opacity: 0.7;
+}
+
+.comments {
+  display: grid;
+  gap: 8px;
+  border-top: 1px solid #f3f4f6;
+  padding: 12px 0 0;
+}
+
+.comment {
+  gap: 8px;
+}
+
+.comment p {
+  flex: 1;
+  margin: 0;
+  color: #374151;
+}
+
+.comment strong {
+  color: #111827;
+}
+
+.comment span {
+  min-width: 20px;
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.commentForm {
+  gap: 8px;
+  border-top: 1px solid #f3f4f6;
+  padding-top: 10px;
+}
+
+.commentForm input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: #111827;
+  font: inherit;
+  outline: none;
+}
+
+.editForm {
+  display: grid;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid #dbdbdb;
+  border-radius: 4px;
+  background: #fafafa;
+}
+
+.editForm input {
+  width: 100%;
+  border: 1px solid #dbdbdb;
+  border-radius: 4px;
+  padding: 8px;
+  font: inherit;
+  outline: none;
+}
+
+.editForm input:focus {
+  border-color: #0095f6;
+}
+
+.editActions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+@media (max-width: 1199px) {
+  .authorMeta strong,
+  .authorMeta small,
+  .authorMeta span,
+  .followButton,
+  .body strong,
+  .body p,
+  .caption,
+  .commentsToggle {
+    font-size: 14px;
+  }
+
+  .iconButton {
+    width: 34px;
+    height: 34px;
+  }
+
+  .iconButton img {
+    width: 24px;
+    height: 24px;
+  }
+}

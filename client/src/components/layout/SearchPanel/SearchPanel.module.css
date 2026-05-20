@@ -1,0 +1,151 @@
+.panel {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 397px;
+  background: #ffffff;
+  border-right: 1px solid #dbdbdb;
+  border-radius: 0 8px 8px 0;
+  box-shadow: 4px 0px 24px 0px rgba(0, 0, 0, 0.15);
+  transform: translateX(-100%) translateZ(0);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 15;
+  overflow-y: auto;
+  will-change: transform;
+}
+
+.panel.open {
+  transform: translateX(0) translateZ(0);
+}
+
+.content {
+  padding: 24px;
+}
+
+.heading {
+  font-size: 24px;
+  font-weight: bold;
+  margin: 0 0 24px 0;
+}
+
+.searchInputWrapper {
+  margin-bottom: 24px;
+}
+
+.searchInput {
+  width: 100%;
+  background: #efefef;
+  border-radius: 8px;
+  padding: 8px 16px;
+  border: none;
+}
+
+.sectionLabel {
+  font-size: 16px;
+  font-weight: bold;
+  margin: 0 0 16px 0;
+}
+
+.emptyMessage {
+  color: #8e8e8e;
+  font-size: 14px;
+  text-align: center;
+  padding: 20px 0;
+}
+
+.userList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.userItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.userItem:hover {
+  background-color: #fafafa;
+}
+
+.userItem:focus {
+  outline: 2px solid #0095f6;
+  outline-offset: 2px;
+}
+
+.userInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.username {
+  font-size: 14px;
+  font-weight: 600;
+  color: #262626;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.actionText {
+  font-size: 14px;
+  color: #8e8e8e;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fullName {
+  font-size: 14px;
+  color: #8e8e8e;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.removeButton {
+  background: none;
+  border: none;
+  font-size: 24px;
+  color: #8e8e8e;
+  cursor: pointer;
+  padding: 4px 8px;
+  line-height: 1;
+  transition: color 0.2s;
+}
+
+.removeButton:hover {
+  color: #262626;
+}
+
+.removeButton:focus {
+  outline: 2px solid #0095f6;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Mobile: hide panel */
+@media (max-width: 899px) {
+  .panel {
+    display: none;
+  }
+}
+
+/* Screen reader only - visually hidden but accessible to screen readers */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}

@@ -1,6 +1,6 @@
 import type { Response } from 'express';
 import { User } from '../models/UserModel.js';
-import type { AuthRequest } from '../middlewares/authMiddleware.ts';
+import type { AuthRequest } from '../middlewares/authMiddleware.js';
 import { getErrorMessage, isMongoDuplicateKeyError } from '../utils/error.js';
 import { sendError, sendSuccess } from '../utils/response.js';
 

@@ -32,14 +32,14 @@ export const toggleLike = async (req: AuthRequest, res: Response): Promise<void>
         }
 
         // Проверяем существование цели
-        let target: LikeableTarget | null = null;
+        let targetExists = false;
         if (targetType === 'Post') {
-            target = await Post.findById(targetId);
+            targetExists = !!(await Post.findById(targetId));
         } else {
-            target = await Comment.findById(targetId);
+            targetExists = !!(await Comment.findById(targetId));
         }
 
-        if (!target) {
+        if (!targetExists) {
             sendError(res, `${targetType} not found`, 404, 'TARGET_NOT_FOUND');
             return;
         }
@@ -52,18 +52,32 @@ export const toggleLike = async (req: AuthRequest, res: Response): Promise<void>
 
         if (existingLike) {
             await existingLike.deleteOne();
-            target.likesCount = Math.max(0, target.likesCount - 1);
-            await target.save();
-            sendSuccess(res, { liked: false, likesCount: target.likesCount });
+            // Use atomic operation to decrement
+            if (targetType === 'Post') {
+                await Post.findByIdAndUpdate(targetId, { $inc: { likesCount: -1 } });
+                const updatedPost = await Post.findById(targetId);
+                sendSuccess(res, { liked: false, likesCount: updatedPost?.likesCount || 0 });
+            } else {
+                await Comment.findByIdAndUpdate(targetId, { $inc: { likesCount: -1 } });
+                const updatedComment = await Comment.findById(targetId);
+                sendSuccess(res, { liked: false, likesCount: updatedComment?.likesCount || 0 });
+            }
         } else {
             await Like.create({
                 user: userId,
                 targetId,
                 targetType
             });
-            target.likesCount += 1;
-            await target.save();
-            sendSuccess(res, { liked: true, likesCount: target.likesCount });
+            // Use atomic operation to increment
+            if (targetType === 'Post') {
+                await Post.findByIdAndUpdate(targetId, { $inc: { likesCount: 1 } });
+                const updatedPost = await Post.findById(targetId);
+                sendSuccess(res, { liked: true, likesCount: updatedPost?.likesCount || 0 });
+            } else {
+                await Comment.findByIdAndUpdate(targetId, { $inc: { likesCount: 1 } });
+                const updatedComment = await Comment.findById(targetId);
+                sendSuccess(res, { liked: true, likesCount: updatedComment?.likesCount || 0 });
+            }
         }
     } catch (error: unknown) {
         sendError(res, getErrorMessage(error), 500, 'INTERNAL_ERROR');

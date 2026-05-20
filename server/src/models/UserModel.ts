@@ -9,10 +9,13 @@ export interface IUser extends Document {
     fullName?: string;
     bio?: string;
     avatar?: string;
+    resetPasswordToken?: string;
+    resetPasswordExpire?: Date;
     createdAt: Date;
     updatedAt: Date;
     // Определяем метод экземпляра в интерфейсе
     comparePassword(candidatePassword: string): Promise<boolean>;
+    generateResetToken(): string;
 }
 
 const userSchema = new Schema<IUser>({
@@ -57,6 +60,14 @@ const userSchema = new Schema<IUser>({
     avatar: {
         type: String,
         default: ''
+    },
+    resetPasswordToken: {
+        type: String,
+        select: false
+    },
+    resetPasswordExpire: {
+        type: Date,
+        select: false
     }
 }, { timestamps: true });
 
@@ -83,6 +94,19 @@ userSchema.pre('save', async function() {
 userSchema.methods.comparePassword = async function(candidatePassword: string): Promise<boolean> {
     // this.password будет доступен, если при запросе мы сделали .select('+password')
     return await bcrypt.compare(candidatePassword, this.password);
+};
+
+// Метод для генерации токена сброса пароля
+userSchema.methods.generateResetToken = function(): string {
+    // Генерируем простой токен (в продакшене лучше использовать crypto)
+    const resetToken = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+    
+    // Хешируем токен перед сохранением
+    this.resetPasswordToken = bcrypt.hashSync(resetToken, 10);
+    // Токен действителен 1 час
+    this.resetPasswordExpire = new Date(Date.now() + 60 * 60 * 1000);
+    
+    return resetToken;
 };
 
 export const User = model<IUser>('User', userSchema);

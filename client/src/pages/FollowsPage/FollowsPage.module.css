@@ -1,0 +1,31 @@
+.page,
+.list {
+  display: grid;
+  gap: 16px;
+}
+
+.title h1 {
+  margin: 0;
+  color: #111827;
+  font-size: 30px;
+}
+
+.user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 12px;
+  color: #111827;
+  text-decoration: none;
+}
+
+.user span {
+  display: grid;
+}
+
+.user small {
+  color: #6b7280;
+}

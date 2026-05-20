@@ -1,0 +1,85 @@
+import { createSlice } from '@reduxjs/toolkit';
+import type { Conversation, Message } from '../api/types';
+import {
+  fetchConversations,
+  fetchConversation,
+  sendMessage,
+  fetchUnreadMessageCount,
+} from './thunkMessages';
+
+type MessagesState = {
+  conversations: Conversation[];
+  currentConversation: Message[];
+  currentUserId: string | null;
+  unreadCount: number;
+  isLoading: boolean;
+  isSending: boolean;
+  error: string | null;
+};
+
+const initialState: MessagesState = {
+  conversations: [],
+  currentConversation: [],
+  currentUserId: null,
+  unreadCount: 0,
+  isLoading: false,
+  isSending: false,
+  error: null,
+};
+
+export const messagesSlice = createSlice({
+  name: 'messages',
+  initialState,
+  reducers: {
+    clearCurrentConversation: (state) => {
+      state.currentConversation = [];
+      state.currentUserId = null;
+    },
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(fetchConversations.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(fetchConversations.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.conversations = action.payload;
+      })
+      .addCase(fetchConversations.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = String(action.payload ?? 'Failed to load conversations');
+      })
+      .addCase(fetchConversation.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(fetchConversation.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.currentConversation = action.payload.messages;
+        state.currentUserId = action.payload.userId;
+      })
+      .addCase(fetchConversation.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = String(action.payload ?? 'Failed to load conversation');
+      })
+      .addCase(sendMessage.pending, (state) => {
+        state.isSending = true;
+        state.error = null;
+      })
+      .addCase(sendMessage.fulfilled, (state, action) => {
+        state.isSending = false;
+        state.currentConversation.push(action.payload);
+      })
+      .addCase(sendMessage.rejected, (state, action) => {
+        state.isSending = false;
+        state.error = String(action.payload ?? 'Failed to send message');
+      })
+      .addCase(fetchUnreadMessageCount.fulfilled, (state, action) => {
+        state.unreadCount = action.payload;
+      });
+  },
+});
+
+export const { clearCurrentConversation } = messagesSlice.actions;
+export const messagesReducer = messagesSlice.reducer;

@@ -1,0 +1,17 @@
+.status {
+  display: grid;
+  gap: 8px;
+  padding: 32px 16px;
+  color: #6b7280;
+  text-align: center;
+}
+
+.status h2 {
+  margin: 0;
+  color: #111827;
+  font-size: 20px;
+}
+
+.status p {
+  margin: 0;
+}

@@ -104,3 +104,31 @@ export const validateToggleLikeBody = (req: Request, res: Response, next: NextFu
 
     next();
 };
+
+
+export const validateSendMessage = (req: Request, res: Response, next: NextFunction): void => {
+    const { receiverId, text } = req.body as { receiverId?: unknown; text?: unknown };
+
+    if (!isNonEmptyString(receiverId)) {
+        sendError(res, 'Receiver ID is required', 400, 'VALIDATION_ERROR');
+        return;
+    }
+
+    if (!isNonEmptyString(text)) {
+        sendError(res, 'Message text is required', 400, 'VALIDATION_ERROR');
+        return;
+    }
+
+    next();
+};
+
+export const validateUpdatePost = (req: Request, res: Response, next: NextFunction): void => {
+    const { caption } = req.body as { caption?: unknown };
+
+    if (caption !== undefined && typeof caption !== 'string') {
+        sendError(res, 'Caption must be a string', 400, 'VALIDATION_ERROR');
+        return;
+    }
+
+    next();
+};

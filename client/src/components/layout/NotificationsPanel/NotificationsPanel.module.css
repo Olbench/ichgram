@@ -1,0 +1,147 @@
+.panel {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 397px;
+  background: #ffffff;
+  border-right: 1px solid #dbdbdb;
+  border-radius: 0 8px 8px 0;
+  box-shadow: 4px 0px 24px 0px rgba(0, 0, 0, 0.15);
+  transform: translateX(-100%) translateZ(0);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 15;
+  overflow-y: auto;
+  will-change: transform;
+}
+
+.panel.open {
+  transform: translateX(0) translateZ(0);
+}
+
+.content {
+  padding: 24px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.heading {
+  font-size: 24px;
+  font-weight: bold;
+  margin: 0;
+}
+
+.sectionLabel {
+  font-size: 16px;
+  font-weight: bold;
+  margin: 24px 0 16px 0;
+}
+
+.sectionLabel:first-of-type {
+  margin-top: 0;
+}
+
+.notificationList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.notificationItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  position: relative;
+}
+
+.notificationItem:hover {
+  background-color: #fafafa;
+}
+
+.notificationItem:focus {
+  outline: 2px solid #0095f6;
+  outline-offset: 2px;
+}
+
+.notificationItem.unread {
+  background-color: #f0f8ff;
+}
+
+.notificationItem.unread:hover {
+  background-color: #e6f3ff;
+}
+
+.avatarLink {
+  flex-shrink: 0;
+}
+
+.notificationContent {
+  flex: 1;
+  min-width: 0;
+}
+
+.notificationText {
+  font-size: 14px;
+  color: #262626;
+  margin: 0 0 4px 0;
+  line-height: 1.4;
+}
+
+.username {
+  font-weight: bold;
+}
+
+.timestamp {
+  font-size: 12px;
+  color: #8e8e8e;
+}
+
+.unreadDot {
+  width: 8px;
+  height: 8px;
+  background-color: #0095f6;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.thumbnailLink {
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.thumbnail {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 4px;
+  display: block;
+}
+
+/* Mobile: hide panel */
+@media (max-width: 899px) {
+  .panel {
+    display: none;
+  }
+}
+
+/* Screen reader only - visually hidden but accessible to screen readers */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}

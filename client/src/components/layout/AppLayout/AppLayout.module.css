@@ -1,0 +1,298 @@
+.shell {
+  min-height: 100vh;
+  background: #ffffff;
+  color: #000000;
+}
+
+/* Task 10.3: Screen reader only class for live region */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+.sidebar {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: center;
+  gap: 4px;
+  border-top: 1px solid #dbdbdb;
+  background: rgba(255, 255, 255, 0.96);
+  padding: 8px;
+  backdrop-filter: blur(14px);
+}
+
+.brand {
+  display: none;
+}
+
+.nav {
+  display: contents;
+}
+
+.link,
+.activeLink {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #000000;
+  cursor: pointer;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
+  text-decoration: none;
+}
+
+.link span,
+.activeLink span {
+  display: none;
+}
+
+.icon {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
+  object-fit: contain;
+}
+
+.iconWrapper {
+  position: relative;
+  display: inline-flex;
+}
+
+.badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  background: #ff3040;
+  color: white;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 0 4px;
+}
+
+.desktopOnly {
+  display: none;
+}
+
+.profileAvatar {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid #dbdbdb;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #000000;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.link .profileAvatar,
+.activeLink .profileAvatar {
+  display: inline-grid;
+}
+
+.profileAvatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.activeLink {
+  font-weight: 700;
+}
+
+.activeLink .profileAvatar {
+  border-color: #000000;
+}
+
+.main {
+  width: min(100%, 1120px);
+  margin: 0 auto;
+  flex: 1;
+  padding: 20px 20px 58px;
+}
+
+.content {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.logoutButton {
+  display: none;
+}
+
+.footer {
+  display: grid;
+  gap: 54px;
+  justify-items: center;
+  padding: 0 14px 92px;
+  color: #737373;
+  font-size: 14px;
+}
+
+.footerNav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 22px 44px;
+}
+
+.footerNav a,
+.footerNav button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+  text-decoration: none;
+}
+
+.footer p {
+  margin: 0;
+}
+
+@media (min-width: 900px) {
+  .shell {
+    display: grid;
+    grid-template-columns: 245px minmax(0, 1fr);
+  }
+
+  .sidebar {
+    position: sticky;
+    inset: 0 auto auto 0;
+    height: 100vh;
+    grid-template-columns: 1fr;
+    align-content: start;
+    border-top: 0;
+    border-right: 1px solid #dbdbdb;
+    padding: 8px 12px 20px;
+    transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* Task 7.1: Collapsed state styling */
+  .sidebar.collapsed {
+    width: 72px;
+  }
+
+  .sidebar.collapsed .brand {
+    display: none;
+  }
+
+  .sidebar.collapsed .link span,
+  .sidebar.collapsed .activeLink span {
+    display: none;
+  }
+
+  .sidebar.collapsed .logoutButton span {
+    display: none;
+  }
+
+  .sidebar.collapsed .link,
+  .sidebar.collapsed .activeLink {
+    justify-content: center;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    color: #000000;
+    text-decoration: none;
+    margin: 0 0 25px 5px;
+  }
+
+  .brand img {
+    display: block;
+    width: 144px;
+    height: auto;
+  }
+
+  .nav {
+    display: grid;
+    gap: 4px;
+  }
+
+  .link,
+  .activeLink {
+    min-height: 36px;
+    justify-content: flex-start;
+    gap: 22px;
+    padding: 0;
+    border-radius: 0;
+    font-size: 16px;
+  }
+
+  .link span,
+  .activeLink span {
+    display: inline;
+  }
+
+  .link .profileAvatar,
+  .activeLink .profileAvatar {
+    display: inline-grid;
+  }
+
+  .desktopOnly {
+    display: inline-flex;
+  }
+
+  .profileLink {
+    margin-top: 19px;
+  }
+
+  .icon,
+  .profileAvatar {
+    width: 24px;
+    height: 24px;
+  }
+
+  .main {
+    padding: 28px 24px 60px;
+  }
+
+  .content {
+    min-width: 0;
+  }
+
+  .footer {
+    padding: 8px 24px 38px;
+  }
+
+  .footerNav {
+    gap: 54px;
+  }
+
+  .logoutButton {
+    display: inline-flex;
+    justify-content: flex-start;
+    margin-top: 8px;
+    padding: 0;
+    color: #000000;
+    font-size: 16px;
+    font-weight: 400;
+  }
+}

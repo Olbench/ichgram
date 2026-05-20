@@ -54,6 +54,15 @@ export const toggleFollow = async (req: AuthRequest, res: Response): Promise<voi
             following: userId,
         });
 
+        // Create notification
+        const { createNotification } = await import('./notificationController.js');
+        await createNotification(
+            userId,
+            'follow',
+            `${req.user.username} started following you`,
+            req.user._id.toString()
+        );
+
         sendSuccess(res, { following: true });
     } catch (error: unknown) {
         sendError(res, getErrorMessage(error), 500, 'INTERNAL_ERROR');
