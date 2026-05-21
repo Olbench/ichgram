@@ -169,7 +169,7 @@ export const MessagesPage = () => {
   return (
     <AppLayout>
       <section className={styles.page}>
-        <div className={styles.container}>
+        <div className={`${styles.container} ${chatUser ? styles.hasChat : styles.showChatList}`}>
           <aside className={styles.sidebar}>
             <h2>{currentUser?.username ?? 'Messages'}</h2>
             {isLoading ? <p className={styles.state}>Loading...</p> : null}
