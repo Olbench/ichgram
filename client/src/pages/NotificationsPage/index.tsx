@@ -51,7 +51,16 @@ export const NotificationsPage = () => {
                   <Avatar src={relatedUser.avatar} username={relatedUser.username} size="sm" />
                 </Link>
                 <div className={styles.content}>
-                  <p>{getNotificationText(notification)}</p>
+                  <p>
+                    <Link
+                      to={`/users/${relatedUser.username}`}
+                      className={styles.username}
+                      onClick={(event) => event.stopPropagation()}
+                    >
+                      {relatedUser.username}
+                    </Link>{' '}
+                    {getNotificationText(notification).replace(`${relatedUser.username} `, '')}
+                  </p>
                   <small>{new Date(notification.createdAt).toLocaleDateString()}</small>
                 </div>
                 {!notification.read ? <span className={styles.dot} /> : null}

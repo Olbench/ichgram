@@ -123,7 +123,13 @@ export const NotificationsPanel = memo(({ isOpen, onClose }: NotificationsPanelP
                           </Link>
                           <div className={styles.notificationContent}>
                             <p className={styles.notificationText}>
-                              <span className={styles.username}>{relatedUser.username}</span>{' '}
+                              <Link
+                                to={`/users/${relatedUser.username}`}
+                                className={styles.username}
+                                onClick={(event) => event.stopPropagation()}
+                              >
+                                {relatedUser.username}
+                              </Link>{' '}
                               {getNotificationText(notification).replace(`${relatedUser.username} `, '')}
                             </p>
                             <small className={styles.timestamp}>
@@ -170,7 +176,13 @@ export const NotificationsPanel = memo(({ isOpen, onClose }: NotificationsPanelP
                           </Link>
                           <div className={styles.notificationContent}>
                             <p className={styles.notificationText}>
-                              <span className={styles.username}>{relatedUser.username}</span>{' '}
+                              <Link
+                                to={`/users/${relatedUser.username}`}
+                                className={styles.username}
+                                onClick={(event) => event.stopPropagation()}
+                              >
+                                {relatedUser.username}
+                              </Link>{' '}
                               {getNotificationText(notification).replace(`${relatedUser.username} `, '')}
                             </p>
                             <small className={styles.timestamp}>

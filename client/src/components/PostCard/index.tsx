@@ -1,12 +1,12 @@
-import { Heart, MoreHorizontal, Trash2 } from 'lucide-react';
+import { Heart, MoreHorizontal } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import type { Post } from '../../features/api/types';
-import { addComment, deleteComment, fetchPostComments, toggleCommentLike } from '../../features/comments/thunkComments';
 import { fetchFollowStatus, toggleFollow } from '../../features/follows/thunkFollows';
 import { deletePost, togglePostLike, updatePost } from '../../features/posts/thunkPosts';
 import { useAppDispatch, useAppSelector } from '../../features/store';
 import { formatCompactRelativeTime } from '../../utils/formatRelativeTime';
+import { ProfilePostModal } from '../ProfilePostModal';
 import { Avatar } from '../ui/Avatar';
 import { Button } from '../ui/Button';
 import styles from './PostCard.module.css';
@@ -27,13 +27,11 @@ const getAuthor = (post: Post) => {
 export const PostCard = ({ post, showActions = false }: PostCardProps) => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const [commentText, setCommentText] = useState('');
-  const [commentsOpen, setCommentsOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [isPostModalOpen, setIsPostModalOpen] = useState(false);
   const [editCaption, setEditCaption] = useState(post.caption || '');
   const currentUser = useAppSelector((state) => state.auth.user);
-  const comments = useAppSelector((state) => state.comments.byPostId[post._id] ?? []);
   const author = getAuthor(post);
   const canDeletePost = currentUser?._id === author._id;
   const canEditPost = currentUser?._id === author._id;
@@ -45,29 +43,12 @@ export const PostCard = ({ post, showActions = false }: PostCardProps) => {
   );
   const shouldShowFollowButton = !isOwnPost && followStatus?.isFollowing === false;
 
-  useEffect(() => {
-    if (commentsOpen) {
-      void dispatch(fetchPostComments(post._id));
-    }
-  }, [commentsOpen, dispatch, post._id]);
 
   useEffect(() => {
     if (!isOwnPost) {
       void dispatch(fetchFollowStatus(author._id));
     }
   }, [author._id, dispatch, isOwnPost]);
-
-  const handleAddComment = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const text = commentText.trim();
-
-    if (!text) {
-      return;
-    }
-
-    void dispatch(addComment({ postId: post._id, text }));
-    setCommentText('');
-  };
 
   const handleEditPost = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -169,9 +150,18 @@ export const PostCard = ({ post, showActions = false }: PostCardProps) => {
           </div>
         )}
       </header>
-      <Link to={`/posts/${post._id}`}>
+      {showActions ? (
         <img className={styles.image} src={post.image} alt={post.caption || `Post by ${author.username}`} />
-      </Link>
+      ) : (
+        <button
+          type="button"
+          className={styles.imageButton}
+          aria-label="Open post"
+          onClick={() => setIsPostModalOpen(true)}
+        >
+          <img className={styles.image} src={post.image} alt={post.caption || `Post by ${author.username}`} />
+        </button>
+      )}
       <div className={styles.actions}>
         <button
           className={`${styles.iconButton} ${post.likedByMe ? styles.liked : ''}`}
@@ -185,7 +175,7 @@ export const PostCard = ({ post, showActions = false }: PostCardProps) => {
           className={styles.iconButton}
           type="button"
           aria-label="Show comments"
-          onClick={() => setCommentsOpen((value) => !value)}
+          onClick={() => setIsPostModalOpen(true)}
         >
           <img src="/feed/comment.svg" alt="" />
         </button>
@@ -216,58 +206,15 @@ export const PostCard = ({ post, showActions = false }: PostCardProps) => {
             <span>{post.caption}</span>
           </p>
         ) : null}
-        <button className={styles.commentsToggle} type="button" onClick={() => setCommentsOpen((value) => !value)}>
-          View all {post.commentsCount || comments.length} comments
+        <button
+          className={styles.commentsToggle}
+          type="button"
+          onClick={() => setIsPostModalOpen(true)}
+        >
+          View all {post.commentsCount} comments
         </button>
       </div>
-      {commentsOpen ? (
-        <section className={styles.comments}>
-          {comments.map((comment) => {
-            const commentAuthor =
-              typeof comment.author === 'string' ? { _id: comment.author, username: 'user', avatar: '' } : comment.author;
-            const canDeleteComment = currentUser?._id === commentAuthor._id;
-
-            return (
-              <div className={styles.comment} key={comment._id}>
-                <Avatar src={commentAuthor.avatar} username={commentAuthor.username} size="sm" />
-                <p>
-                  <strong>{commentAuthor.username}</strong> {comment.text}
-                </p>
-                <button
-                  className={styles.iconButton}
-                  type="button"
-                  aria-label="Toggle comment like"
-                  onClick={() => dispatch(toggleCommentLike({ postId: post._id, commentId: comment._id }))}
-                >
-                  <Heart size={16} fill={comment.likedByMe ? 'currentColor' : 'none'} />
-                </button>
-                <span>{comment.likesCount}</span>
-                {canDeleteComment ? (
-                  <button
-                    className={styles.iconButton}
-                    type="button"
-                    aria-label="Delete comment"
-                    onClick={() => dispatch(deleteComment({ postId: post._id, commentId: comment._id }))}
-                  >
-                    <Trash2 size={16} />
-                  </button>
-                ) : null}
-              </div>
-            );
-          })}
-          <form className={styles.commentForm} onSubmit={handleAddComment}>
-            <input
-              value={commentText}
-              onChange={(event) => setCommentText(event.target.value)}
-              placeholder="Add a comment..."
-              maxLength={1000}
-            />
-            <Button type="submit" variant="ghost" disabled={!commentText.trim()}>
-              Post
-            </Button>
-          </form>
-        </section>
-      ) : null}
+      {isPostModalOpen ? <ProfilePostModal post={post} onClose={() => setIsPostModalOpen(false)} /> : null}
     </article>
   );
 };

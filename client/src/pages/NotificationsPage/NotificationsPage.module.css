@@ -82,3 +82,13 @@
     padding: 10px 12px;
   }
 }
+
+.username {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.username:hover {
+  opacity: 0.75;
+}
