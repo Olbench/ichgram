@@ -46,10 +46,15 @@ export const createPost = async (req: AuthRequest, res: Response): Promise<void>
         const post = await Post.create({
             author: req.user._id,
             image: uploadResponse.secure_url,
-            caption
+            caption: typeof caption === 'string' ? caption : ''
         });
 
-        sendSuccess(res, post, 201);
+        await post.populate('author', 'username avatar');
+
+        sendSuccess(res, {
+            ...post.toObject(),
+            likedByMe: false
+        }, 201);
     } catch (error: unknown) {
         sendError(res, getErrorMessage(error), 500, 'INTERNAL_ERROR');
     }

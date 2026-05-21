@@ -16,12 +16,24 @@ type PostCardProps = {
   showActions?: boolean; // Show edit/delete buttons only on detail page
 };
 
+const CAPTION_PREVIEW_LENGTH = 90;
+
 const getAuthor = (post: Post) => {
   if (typeof post.author === 'string') {
     return { _id: post.author, username: 'user', avatar: '' };
   }
 
   return post.author;
+};
+
+const getCaptionPreview = (caption: string) => {
+  const trimmedCaption = caption.trim();
+  const isLongCaption = trimmedCaption.length > CAPTION_PREVIEW_LENGTH;
+
+  return {
+    isLongCaption,
+    text: isLongCaption ? trimmedCaption.slice(0, CAPTION_PREVIEW_LENGTH).trimEnd() + '...' : trimmedCaption,
+  };
 };
 
 export const PostCard = ({ post, showActions = false }: PostCardProps) => {
@@ -42,7 +54,7 @@ export const PostCard = ({ post, showActions = false }: PostCardProps) => {
     state.follows.statusByUserId[author._id]
   );
   const shouldShowFollowButton = !isOwnPost && followStatus?.isFollowing === false;
-
+  const captionPreview = post.caption?.trim() ? getCaptionPreview(post.caption) : null;
 
   useEffect(() => {
     if (!isOwnPost) {
@@ -200,10 +212,15 @@ export const PostCard = ({ post, showActions = false }: PostCardProps) => {
               </Button>
             </div>
           </form>
-        ) : post.caption ? (
+        ) : captionPreview ? (
           <p className={styles.caption}>
             <Link to={`/users/${author.username}`}>{author.username}</Link>
-            <span>{post.caption}</span>
+            <span className={styles.captionText}>{captionPreview.text}</span>
+            {captionPreview.isLongCaption ? (
+              <button type="button" className={styles.moreButton} onClick={() => setIsPostModalOpen(true)}>
+                more
+              </button>
+            ) : null}
           </p>
         ) : null}
         <button

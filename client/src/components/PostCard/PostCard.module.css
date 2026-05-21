@@ -1,9 +1,10 @@
 .card {
   display: grid;
   gap: 8px;
-  border-bottom: 1px solid #dbdbdb;
-  padding-bottom: 16px;
+  width: 100%;
   max-width: 470px;
+  border-bottom: 1px solid #dbdbdb;
+  padding-bottom: 20px;
 }
 
 .header,
@@ -149,7 +150,7 @@
 
 .imageButton {
   display: block;
-  width: fit-content;
+  width: 100%;
   border: 0;
   background: transparent;
   padding: 0;
@@ -159,17 +160,17 @@
 
 .image {
   display: block;
-  width: 400px;
-  height: 500px;
+  width: 100%;
   aspect-ratio: 1 / 1;
+  height: auto;
   object-fit: cover;
   border-radius: 3px;
   background: #f3f4f6;
 }
 
 .actions {
-  gap: 12px;
-  padding: 6px 0 4px;
+  gap: 10px;
+  padding: 4px 0 0;
 }
 
 .iconButton {
@@ -223,21 +224,37 @@
 }
 
 .caption {
-  display: flex;
-  gap: 5px;
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
 }
 
 .caption a {
+  margin-right: 5px;
   color: #262626;
   font-weight: 600;
   text-decoration: none;
-  flex-shrink: 0;
 }
 
-.caption span {
+.captionText {
   color: #262626;
   font-weight: 400;
   word-break: break-word;
+}
+
+.moreButton {
+  border: 0;
+  background: transparent;
+  color: #8e8e8e;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  padding: 0 0 0 4px;
+}
+
+.moreButton:hover {
+  opacity: 0.75;
 }
 
 .commentsToggle {

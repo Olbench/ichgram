@@ -1,6 +1,7 @@
 import { createSlice } from '@reduxjs/toolkit';
 import type { AuthUser } from '../api/types';
 import { tokenStorage } from '../api/tokenStorage';
+import { updateProfile, uploadAvatar } from '../profile/thunkProfile';
 import { loadCurrentUser, login, registerUser } from './thunkAuth';
 
 type AuthState = {
@@ -78,6 +79,16 @@ export const authSlice = createSlice({
         state.user = null;
         state.token = null;
         state.isInitialized = true;
+      })
+      .addCase(updateProfile.fulfilled, (state, action) => {
+        if (state.user?._id === action.payload._id) {
+          state.user = { ...state.user, ...action.payload, token: state.user.token };
+        }
+      })
+      .addCase(uploadAvatar.fulfilled, (state, action) => {
+        if (state.user?._id === action.payload._id) {
+          state.user.avatar = action.payload.avatar;
+        }
       });
   },
 });

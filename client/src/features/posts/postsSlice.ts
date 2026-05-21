@@ -1,6 +1,15 @@
 import { createSlice } from '@reduxjs/toolkit';
 import type { Post } from '../api/types';
+import { updateProfile, uploadAvatar } from '../profile/thunkProfile';
 import { createPost, deletePost, fetchPosts, fetchUserPosts, togglePostLike, updatePost } from './thunkPosts';
+
+const updateAuthorInPosts = (posts: Post[], userId: string, patch: { username?: string; avatar?: string }) => {
+  posts.forEach((post) => {
+    if (typeof post.author !== 'string' && post.author._id === userId) {
+      post.author = { ...post.author, ...patch };
+    }
+  });
+};
 
 type PostsState = {
   items: Post[];
@@ -107,6 +116,20 @@ export const postsSlice = createSlice({
       .addCase(deletePost.fulfilled, (state, action) => {
         state.items = state.items.filter((post) => post._id !== action.payload);
         state.userPosts = state.userPosts.filter((post) => post._id !== action.payload);
+      })
+      .addCase(updateProfile.fulfilled, (state, action) => {
+        updateAuthorInPosts(state.items, action.payload._id, {
+          username: action.payload.username,
+          avatar: action.payload.avatar,
+        });
+        updateAuthorInPosts(state.userPosts, action.payload._id, {
+          username: action.payload.username,
+          avatar: action.payload.avatar,
+        });
+      })
+      .addCase(uploadAvatar.fulfilled, (state, action) => {
+        updateAuthorInPosts(state.items, action.payload._id, { avatar: action.payload.avatar });
+        updateAuthorInPosts(state.userPosts, action.payload._id, { avatar: action.payload.avatar });
       })
       .addCase(togglePostLike.fulfilled, (state, action) => {
         const post = state.items.find((item) => item._id === action.payload.postId);
