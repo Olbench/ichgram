@@ -16,22 +16,20 @@ const readRecentUsers = (): RecentSearchItem[] => {
   try {
     const storedValue = localStorage.getItem(recentSearchKey);
     if (!storedValue) return [];
-    
+
     const parsed = JSON.parse(storedValue);
-    
-    // Handle legacy format (array of User objects)
+
     if (Array.isArray(parsed) && parsed.length > 0) {
       if ('user' in parsed[0] && 'searchedAt' in parsed[0]) {
         return parsed as RecentSearchItem[];
-      } else {
-        // Migrate legacy format to new format
-        return (parsed as User[]).map(user => ({
-          user,
-          searchedAt: new Date().toISOString(),
-        }));
       }
+
+      return (parsed as User[]).map((user) => ({
+        user,
+        searchedAt: new Date().toISOString(),
+      }));
     }
-    
+
     return [];
   } catch {
     return [];
@@ -47,9 +45,10 @@ export const useSearch = () => {
   const [query, setQuery] = useState('');
   const [recentSearches, setRecentSearches] = useState<RecentSearchItem[]>(() => readRecentUsers());
   const { results, isLoading, error } = useAppSelector((state) => state.search);
-  
+
   const hasQuery = Boolean(query.trim());
-  const displayedUsers = hasQuery ? (results || []) : recentSearches.map(item => item.user);
+  const recentUsers = recentSearches.map((item) => item.user);
+  const displayedUsers = hasQuery ? (results || []) : recentUsers;
 
   const clearQuery = () => {
     setQuery('');
@@ -62,10 +61,10 @@ export const useSearch = () => {
         user,
         searchedAt: new Date().toISOString(),
       };
-      const nextItems = [
-        newItem,
-        ...currentItems.filter((item) => item.user._id !== user._id)
-      ].slice(0, recentSearchLimit);
+      const nextItems = [newItem, ...currentItems.filter((item) => item.user._id !== user._id)].slice(
+        0,
+        recentSearchLimit,
+      );
       writeRecentUsers(nextItems);
       return nextItems;
     });
@@ -94,6 +93,30 @@ export const useSearch = () => {
     return () => window.clearTimeout(timeoutId);
   }, [dispatch, query]);
 
+  useEffect(() => {
+    if (!results.length || !recentSearches.length) {
+      return;
+    }
+
+    const usersById = new Map(results.map((user) => [user._id, user]));
+    let changed = false;
+    const nextItems = recentSearches.map((item) => {
+      const freshUser = usersById.get(item.user._id);
+      if (!freshUser) {
+        return item;
+      }
+
+      const nextUser = { ...item.user, ...freshUser };
+      changed = changed || nextUser.avatar !== item.user.avatar || nextUser.fullName !== item.user.fullName;
+      return { ...item, user: nextUser };
+    });
+
+    if (changed) {
+      setRecentSearches(nextItems);
+      writeRecentUsers(nextItems);
+    }
+  }, [recentSearches, results]);
+
   return {
     query,
     setQuery,
@@ -103,6 +126,7 @@ export const useSearch = () => {
     error,
     hasQuery,
     displayedUsers,
+    recentUsers,
     clearQuery,
     saveRecentUser,
     removeRecentUser,

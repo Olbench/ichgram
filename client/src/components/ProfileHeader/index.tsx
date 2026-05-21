@@ -13,6 +13,7 @@ type ProfileHeaderProps = {
   isFollowing?: boolean;
   onFollowToggle?: () => void;
   onEditProfile?: () => void;
+  showMessageButton?: boolean;
 };
 
 export const ProfileHeader = ({
@@ -24,6 +25,7 @@ export const ProfileHeader = ({
   isFollowing = false,
   onFollowToggle,
   onEditProfile,
+  showMessageButton = false,
 }: ProfileHeaderProps) => (
   <section className={styles.header}>
     <div className={styles.avatarRing}>
@@ -37,9 +39,16 @@ export const ProfileHeader = ({
             Edit profile
           </Button>
         ) : (
-          <Button type="button" variant={isFollowing ? 'secondary' : 'primary'} onClick={onFollowToggle}>
-            {isFollowing ? 'Following' : 'Follow'}
-          </Button>
+          <>
+            <Button type="button" variant={isFollowing ? 'secondary' : 'primary'} onClick={onFollowToggle}>
+              {isFollowing ? 'Following' : 'Follow'}
+            </Button>
+            {showMessageButton ? (
+              <Link className={styles.messageButton} to="/messages" state={{ selectedUser: user }}>
+                Message
+              </Link>
+            ) : null}
+          </>
         )}
       </div>
       <div className={styles.stats}>

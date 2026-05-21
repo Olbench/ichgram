@@ -89,6 +89,7 @@ export const SearchPanel = memo(({ isOpen, onClose }: SearchPanelProps) => {
 
             <div className={styles.searchInputWrapper}>
               <Input
+                label="Search"
                 type="text"
                 placeholder="Search"
                 value={query}

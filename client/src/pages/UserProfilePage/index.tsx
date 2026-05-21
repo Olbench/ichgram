@@ -53,6 +53,7 @@ export const UserProfilePage = () => {
               isFollowing={followStatus?.isFollowing}
               onFollowToggle={() => dispatch(toggleFollow(currentProfile._id))}
               postsCount={userPosts?.length || 0}
+              showMessageButton={currentUser?._id !== currentProfile._id}
             />
             {postsLoading ? <StatusView title="Loading posts..." /> : null}
             {postsError ? <StatusView title="Could not load posts" description={postsError} /> : null}

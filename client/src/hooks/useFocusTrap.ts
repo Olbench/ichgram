@@ -1,4 +1,4 @@
-import { useEffect, RefObject } from 'react';
+import { useEffect, type RefObject } from 'react';
 
 /**
  * Custom hook to trap focus within a container element
@@ -6,7 +6,7 @@ import { useEffect, RefObject } from 'react';
  * @param isActive - Whether the focus trap is active
  */
 export const useFocusTrap = (
-  containerRef: RefObject<HTMLElement>,
+  containerRef: RefObject<HTMLElement | null>,
   isActive: boolean
 ) => {
   useEffect(() => {

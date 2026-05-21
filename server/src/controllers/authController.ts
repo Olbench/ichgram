@@ -27,6 +27,9 @@ export const registerUser = async (req: Request, res: Response): Promise<void> =
                 _id: user._id,
                 username: user.username,
                 email: user.email,
+                fullName: user.fullName,
+                bio: user.bio,
+                avatar: user.avatar,
                 token: generateToken(String(user._id))
             }, 201);
         } else {
@@ -48,6 +51,9 @@ export const loginUser = async (req: Request, res: Response): Promise<void> => {
                 _id: user._id,
                 username: user.username,
                 email: user.email,
+                fullName: user.fullName,
+                bio: user.bio,
+                avatar: user.avatar,
                 token: generateToken(String(user._id))
             });
         } else {
