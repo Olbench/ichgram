@@ -53,7 +53,7 @@
   grid-column: 2;
   grid-row: 2;
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: minmax(0, 1fr) auto;
   min-height: 0;
 }
 
@@ -141,6 +141,12 @@
   border-bottom: 0;
 }
 
+.details {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
 .captionBlock {
   display: flex;
   align-items: flex-start;
@@ -171,6 +177,8 @@
 }
 
 .comments {
+  flex: 1 1 auto;
+  min-height: 0;
   overflow: auto;
   display: grid;
   align-content: start;
@@ -230,6 +238,7 @@
 
 .footer {
   border-top: 1px solid #efefef;
+  background: #ffffff;
 }
 
 .actions {
@@ -268,12 +277,82 @@
   padding: 8px 8px 8px 14px;
 }
 
-.commentForm input {
+.commentInputShell {
+  position: relative;
+  display: flex;
   flex: 1;
   min-width: 0;
+  align-items: center;
+}
+
+.emojiControl {
+  position: absolute;
+  left: 0;
+  z-index: 3;
+  display: inline-flex;
+}
+
+.emojiButton {
+  position: relative;
+  display: inline-flex;
+  width: 34px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+}
+
+.emojiButton:hover,
+.emojiButton:focus-visible {
+  background: #f3f4f6;
+  outline: none;
+}
+
+.emojiButton img {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+.emojiPicker {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 12px);
+  z-index: 4;
+  border-radius: 10px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.18);
+}
+
+.emojiPickerLoading {
+  display: grid;
+  width: 320px;
+  height: 120px;
+  place-items: center;
+  border: 1px solid #dbdbdb;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #737373;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.emojiPicker :global(.EmojiPickerReact) {
+  border-color: #dbdbdb !important;
+  font-family: inherit !important;
+}
+
+.commentInputShell input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
   border: 0;
   font: inherit;
   outline: none;
+  padding: 10px 0 10px 42px;
 }
 
 @media (min-width: 900px) {

@@ -1,5 +1,5 @@
 import { Heart, MessageCircle, MoreHorizontal } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import type { Post } from '../../features/api/types';
 import { addComment, fetchPostComments, toggleCommentLike } from '../../features/comments/thunkComments';
@@ -8,6 +8,8 @@ import { useAppDispatch, useAppSelector } from '../../features/store';
 import { Avatar } from '../ui/Avatar';
 import { Button } from '../ui/Button';
 import styles from './ProfilePostModal.module.css';
+
+const EmojiPicker = lazy(() => import('emoji-picker-react'));
 
 type ProfilePostModalProps = {
   post: Post;
@@ -44,6 +46,9 @@ export const ProfilePostModal = ({ post, onClose }: ProfilePostModalProps) => {
   const navigate = useNavigate();
   const [commentText, setCommentText] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
+  const [isEmojiPickerOpen, setIsEmojiPickerOpen] = useState(false);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const emojiControlRef = useRef<HTMLDivElement | null>(null);
   const comments = useAppSelector((state) => state.comments.byPostId[post._id] ?? []);
   const loadingPostIds = useAppSelector((state) => state.comments.loadingPostIds);
   const currentUser = useAppSelector((state) => state.auth.user);
@@ -73,6 +78,21 @@ export const ProfilePostModal = ({ post, onClose }: ProfilePostModalProps) => {
     };
   }, []);
 
+  useEffect(() => {
+    if (!isEmojiPickerOpen) {
+      return undefined;
+    }
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!emojiControlRef.current?.contains(event.target as Node)) {
+        setIsEmojiPickerOpen(false);
+      }
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    return () => document.removeEventListener('pointerdown', handlePointerDown);
+  }, [isEmojiPickerOpen]);
+
   const handleAddComment = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const text = commentText.trim();
@@ -81,6 +101,22 @@ export const ProfilePostModal = ({ post, onClose }: ProfilePostModalProps) => {
     }
     void dispatch(addComment({ postId: post._id, text }));
     setCommentText('');
+    setIsEmojiPickerOpen(false);
+  };
+
+  const handleEmojiSelect = (emoji: string) => {
+    const input = inputRef.current;
+    const selectionStart = input?.selectionStart ?? commentText.length;
+    const selectionEnd = input?.selectionEnd ?? selectionStart;
+    const nextText = `${commentText.slice(0, selectionStart)}${emoji}${commentText.slice(selectionEnd)}`.slice(0, 1000);
+    const nextCursorPosition = Math.min(selectionStart + emoji.length, nextText.length);
+
+    setCommentText(nextText);
+    setIsEmojiPickerOpen(false);
+    requestAnimationFrame(() => {
+      inputRef.current?.focus();
+      inputRef.current?.setSelectionRange(nextCursorPosition, nextCursorPosition);
+    });
   };
 
   const handleDeletePost = async () => {
@@ -161,55 +197,56 @@ export const ProfilePostModal = ({ post, onClose }: ProfilePostModalProps) => {
         </section>
 
         <section className={styles.side}>
+          <div className={styles.details}>
+            {post.caption?.trim() ? (
+              <div className={styles.captionBlock}>
+                <Link to={`/users/${author.username}`} className={styles.inlineUser}>
+                  <Avatar src={author.avatar} username={author.username} size={32} />
+                </Link>
+                <p>
+                  <Link to={`/users/${author.username}`} className={styles.inlineUserName}>
+                    <strong>{author.username}</strong>
+                  </Link>{' '}
+                  {post.caption}
+                </p>
+              </div>
+            ) : null}
 
-          {post.caption?.trim() ? (
-            <div className={styles.captionBlock}>
-              <Link to={`/users/${author.username}`} className={styles.inlineUser}>
-                <Avatar src={author.avatar} username={author.username} size={32} />
-              </Link>
-              <p>
-                <Link to={`/users/${author.username}`} className={styles.inlineUserName}>
-                  <strong>{author.username}</strong>
-                </Link>{' '}
-                {post.caption}
-              </p>
-            </div>
-          ) : null}
-
-          <div className={styles.comments}>
-            {commentsLoading ? <p className={styles.note}>Loading comments...</p> : null}
-            {!commentsLoading && comments.length === 0 ? <p className={styles.note}>No comments yet.</p> : null}
-            {comments.map((comment) => {
-              const commentAuthor =
-                typeof comment.author === 'string' ? { _id: comment.author, username: 'user', avatar: '' } : comment.author;
-              return (
-                <div key={comment._id} className={styles.commentRow}>
-                  <Link to={`/users/${commentAuthor.username}`} className={styles.inlineUser}>
-                    <Avatar src={commentAuthor.avatar} username={commentAuthor.username} size={28} />
-                  </Link>
-                  <div className={styles.commentBody}>
-                    <p>
-                      <Link to={`/users/${commentAuthor.username}`} className={styles.inlineUserName}>
-                        <strong>{commentAuthor.username}</strong>
-                      </Link>{' '}
-                      {comment.text}
-                    </p>
-                    <div className={styles.commentMeta}>
-                      <span>{formatCommentTime(comment.createdAt)}</span>
-                      <span>Likes: {comment.likesCount}</span>
+            <div className={styles.comments}>
+              {commentsLoading ? <p className={styles.note}>Loading comments...</p> : null}
+              {!commentsLoading && comments.length === 0 ? <p className={styles.note}>No comments yet.</p> : null}
+              {comments.map((comment) => {
+                const commentAuthor =
+                  typeof comment.author === 'string' ? { _id: comment.author, username: 'user', avatar: '' } : comment.author;
+                return (
+                  <div key={comment._id} className={styles.commentRow}>
+                    <Link to={`/users/${commentAuthor.username}`} className={styles.inlineUser}>
+                      <Avatar src={commentAuthor.avatar} username={commentAuthor.username} size={28} />
+                    </Link>
+                    <div className={styles.commentBody}>
+                      <p>
+                        <Link to={`/users/${commentAuthor.username}`} className={styles.inlineUserName}>
+                          <strong>{commentAuthor.username}</strong>
+                        </Link>{' '}
+                        {comment.text}
+                      </p>
+                      <div className={styles.commentMeta}>
+                        <span>{formatCommentTime(comment.createdAt)}</span>
+                        <span>Likes: {comment.likesCount}</span>
+                      </div>
                     </div>
+                    <button
+                      type="button"
+                      className={`${styles.commentLikeButton} ${comment.likedByMe ? styles.liked : ''}`}
+                      onClick={() => dispatch(toggleCommentLike({ postId: post._id, commentId: comment._id }))}
+                      aria-label="Like comment"
+                    >
+                      <Heart size={13} fill={comment.likedByMe ? 'currentColor' : 'none'} />
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    className={`${styles.commentLikeButton} ${comment.likedByMe ? styles.liked : ''}`}
-                    onClick={() => dispatch(toggleCommentLike({ postId: post._id, commentId: comment._id }))}
-                    aria-label="Like comment"
-                  >
-                    <Heart size={13} fill={comment.likedByMe ? 'currentColor' : 'none'} />
-                  </button>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
 
           <footer className={styles.footer}>
@@ -222,18 +259,45 @@ export const ProfilePostModal = ({ post, onClose }: ProfilePostModalProps) => {
               >
                 <Heart size={22} fill={post.likedByMe ? 'currentColor' : 'none'} />
               </button>
-              <button type="button" className={styles.iconButton} aria-label="Comment">
+              <button type="button" className={styles.iconButton} aria-label="Comment" onClick={() => inputRef.current?.focus()}>
                 <MessageCircle size={22} />
               </button>
             </div>
             <strong className={styles.likes}>{post.likesCount} likes</strong>
             <form className={styles.commentForm} onSubmit={handleAddComment}>
-              <input
-                value={commentText}
-                onChange={(event) => setCommentText(event.target.value)}
-                placeholder="Add a comment..."
-                maxLength={1000}
-              />
+              <div className={styles.commentInputShell}>
+                <div className={styles.emojiControl} ref={emojiControlRef}>
+                  <button
+                    className={styles.emojiButton}
+                    type="button"
+                    aria-label="Choose emoji"
+                    aria-expanded={isEmojiPickerOpen}
+                    onClick={() => setIsEmojiPickerOpen((isOpen) => !isOpen)}
+                  >
+                    <img src="/emoji.svg" alt="" />
+                  </button>
+                  {isEmojiPickerOpen ? (
+                    <div className={styles.emojiPicker}>
+                      <Suspense fallback={<div className={styles.emojiPickerLoading}>Loading...</div>}>
+                        <EmojiPicker
+                          height={360}
+                          width={320}
+                          lazyLoadEmojis
+                          previewConfig={{ showPreview: false }}
+                          onEmojiClick={(emojiData) => handleEmojiSelect(emojiData.emoji)}
+                        />
+                      </Suspense>
+                    </div>
+                  ) : null}
+                </div>
+                <input
+                  ref={inputRef}
+                  value={commentText}
+                  onChange={(event) => setCommentText(event.target.value)}
+                  placeholder="Add a comment..."
+                  maxLength={1000}
+                />
+              </div>
               <Button type="submit" variant="ghost" disabled={!commentText.trim() || !currentUser}>
                 Send
               </Button>
