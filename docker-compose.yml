@@ -1,0 +1,42 @@
+services:
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: server_ichgram
+    ports:
+      - "3000:3000"
+      # depends_on:
+      # - mongo
+    volumes:
+      - ./server/.env:/app/.env
+
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    container_name: client_ichgram
+    ports:
+      - "5173:5173"
+    #  volumes:
+    #    - .env:/app/.env
+
+# Это было бы актуально если бы БД была локальная на компе
+# mongo-database:
+#    container_name: mongo-database
+#    image: mongo:7
+#    restart: always
+#    ports:
+#      - 27017:27017
+#    command: --auth --bind_ip 0.0.0.0
+#    environment:
+#       MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USERNAME}
+#       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD}
+#       MONGO_INITDB_DATABASE: ${MONGO_INITDB_DATABASE}
+#    env_file:
+#      - .env
+#    volumes:
+#      - ./data/db:/data/db
+
+#lumes:
+#    mongo-data: vo

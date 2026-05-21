@@ -114,27 +114,23 @@ export const ProfilePostModal = ({ post, onClose }: ProfilePostModalProps) => {
   return (
     <div className={styles.overlay} onClick={onClose} role="presentation">
       <div className={styles.modal} onClick={(event) => event.stopPropagation()} role="dialog" aria-modal="true">
-        <section className={styles.imageWrap}>
-          <img src={post.image} alt={post.caption || 'Post image'} />
-        </section>
-        <section className={styles.side}>
-          <header className={styles.header}>
-            <Link to={`/users/${author.username}`} className={styles.author}>
-              <Avatar src={author.avatar} username={author.username} size={32} />
-              <strong>{author.username}</strong>
-            </Link>
-            <div className={styles.menuWrap}>
-              <button
-                type="button"
-                className={styles.menuButton}
-                aria-label="Post menu"
-                onClick={() => setMenuOpen((value) => !value)}
-              >
-                <MoreHorizontal size={18} />
-              </button>
-              {menuOpen ? (
-                <div className={styles.menuOverlay} role="presentation" onClick={() => setMenuOpen(false)}>
-                  <div className={styles.menuPanel} role="menu" onClick={(event) => event.stopPropagation()}>
+        <header className={styles.header}>
+          <Link to={`/users/${author.username}`} className={styles.author}>
+            <Avatar src={author.avatar} username={author.username} size={32} />
+            <strong>{author.username}</strong>
+          </Link>
+          <div className={styles.menuWrap}>
+            <button
+              type="button"
+              className={styles.menuButton}
+              aria-label="Post menu"
+              onClick={() => setMenuOpen((value) => !value)}
+            >
+              <MoreHorizontal size={18} />
+            </button>
+            {menuOpen ? (
+              <div className={styles.menuOverlay} role="presentation" onClick={() => setMenuOpen(false)}>
+                <div className={styles.menuPanel} role="menu" onClick={(event) => event.stopPropagation()}>
                   {canDeletePost ? (
                     <button type="button" className={styles.deleteAction} onClick={handleDeletePost}>
                       Delete post
@@ -154,11 +150,17 @@ export const ProfilePostModal = ({ post, onClose }: ProfilePostModalProps) => {
                   <button type="button" className={styles.menuAction} onClick={() => setMenuOpen(false)}>
                     Cancel
                   </button>
-                  </div>
                 </div>
-              ) : null}
-            </div>
-          </header>
+              </div>
+            ) : null}
+          </div>
+        </header>
+
+        <section className={styles.imageWrap}>
+          <img src={post.image} alt={post.caption || 'Post image'} />
+        </section>
+
+        <section className={styles.side}>
 
           {post.caption?.trim() ? (
             <div className={styles.captionBlock}>

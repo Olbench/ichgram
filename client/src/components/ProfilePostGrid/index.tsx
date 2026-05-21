@@ -1,3 +1,4 @@
+import { Heart, MessageCircle } from 'lucide-react';
 import { memo } from 'react';
 import type { Post } from '../../features/api/types';
 import styles from './ProfilePostGrid.module.css';
@@ -18,6 +19,16 @@ export const ProfilePostGrid = memo(({ posts, onPostClick }: ProfilePostGridProp
         aria-label="Open post"
       >
         <img src={post.image} alt={post.caption || 'Post image'} />
+        <span className={styles.overlay} aria-hidden="true">
+          <span className={styles.stat}>
+            <Heart size={22} fill="currentColor" />
+            {post.likesCount}
+          </span>
+          <span className={styles.stat}>
+            <MessageCircle size={22} fill="currentColor" />
+            {post.commentsCount}
+          </span>
+        </span>
       </button>
     ))}
   </section>

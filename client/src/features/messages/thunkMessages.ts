@@ -7,7 +7,7 @@ export const fetchConversations = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       const response = await backendApi.getConversations();
-      return response.data;
+      return response;
     } catch (error) {
       return rejectWithValue(normalizeError(error, 'Failed to fetch conversations'));
     }
@@ -19,7 +19,7 @@ export const fetchConversation = createAsyncThunk(
   async (userId: string, { rejectWithValue }) => {
     try {
       const response = await backendApi.getConversation(userId);
-      return { messages: response.data, userId };
+      return { messages: response, userId };
     } catch (error) {
       return rejectWithValue(normalizeError(error, 'Failed to fetch conversation'));
     }
@@ -31,7 +31,7 @@ export const sendMessage = createAsyncThunk(
   async (payload: { receiverId: string; text: string }, { rejectWithValue }) => {
     try {
       const response = await backendApi.sendMessage(payload.receiverId, payload.text);
-      return response.data;
+      return response;
     } catch (error) {
       return rejectWithValue(normalizeError(error, 'Failed to send message'));
     }
@@ -43,7 +43,7 @@ export const fetchUnreadMessageCount = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       const response = await backendApi.getUnreadMessageCount();
-      return response.data.count;
+      return response.count;
     } catch (error) {
       return rejectWithValue(normalizeError(error, 'Failed to fetch unread count'));
     }

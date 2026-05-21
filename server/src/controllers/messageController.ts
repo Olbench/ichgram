@@ -5,6 +5,7 @@ import { User } from '../models/UserModel.js';
 import type { AuthRequest } from '../middlewares/authMiddleware.js';
 import { getErrorMessage } from '../utils/error.js';
 import { sendError, sendSuccess } from '../utils/response.js';
+import { emitMessageToRoom } from '../utils/socket.js';
 
 /**
  * @desc    Send a message
@@ -52,6 +53,7 @@ export const sendMessage = async (req: AuthRequest, res: Response): Promise<void
         await message.populate('sender', 'username avatar');
         await message.populate('receiver', 'username avatar');
 
+        emitMessageToRoom(message);
         sendSuccess(res, message, 201);
     } catch (error: unknown) {
         sendError(res, getErrorMessage(error), 500, 'INTERNAL_ERROR');

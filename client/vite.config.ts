@@ -8,9 +8,8 @@ export default defineConfig({
     react(),
     babel({ presets: [reactCompilerPreset()] })
   ],
-  test: {
-    globals: true,
-    environment: 'jsdom',
-    setupFiles: './src/test/setup.ts',
+  server: {
+  host: true, // Разрешает подключение с любого IP-адреса
+  port: 5173 // Устанавливает порт для сервера разработки
   },
 })

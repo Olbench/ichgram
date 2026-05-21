@@ -1,4 +1,4 @@
-import { createSlice } from '@reduxjs/toolkit';
+import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import type { Conversation, Message } from '../api/types';
 import {
   fetchConversations,
@@ -35,6 +35,13 @@ export const messagesSlice = createSlice({
       state.currentConversation = [];
       state.currentUserId = null;
     },
+    receiveMessage: (state, action: PayloadAction<Message>) => {
+      const exists = state.currentConversation.some((message) => message._id === action.payload._id);
+
+      if (!exists) {
+        state.currentConversation.push(action.payload);
+      }
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -69,7 +76,11 @@ export const messagesSlice = createSlice({
       })
       .addCase(sendMessage.fulfilled, (state, action) => {
         state.isSending = false;
-        state.currentConversation.push(action.payload);
+        const exists = state.currentConversation.some((message) => message._id === action.payload._id);
+
+        if (!exists) {
+          state.currentConversation.push(action.payload);
+        }
       })
       .addCase(sendMessage.rejected, (state, action) => {
         state.isSending = false;
@@ -81,5 +92,5 @@ export const messagesSlice = createSlice({
   },
 });
 
-export const { clearCurrentConversation } = messagesSlice.actions;
+export const { clearCurrentConversation, receiveMessage } = messagesSlice.actions;
 export const messagesReducer = messagesSlice.reducer;

@@ -7,6 +7,7 @@
 }
 
 .tile {
+  position: relative;
   border: 0;
   padding: 0;
   margin: 0;
@@ -27,9 +28,49 @@
   transform: scale(1.03);
 }
 
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  background: rgba(0, 0, 0, 0.48);
+  color: #ffffff;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.tile:hover .overlay,
+.tile:focus-visible .overlay {
+  opacity: 1;
+}
+
+.stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.stat svg {
+  flex: 0 0 auto;
+}
+
 @media (max-width: 780px) {
   .grid {
     gap: 2px;
     padding-top: 14px;
+  }
+
+  .overlay {
+    gap: 16px;
+  }
+
+  .stat {
+    font-size: 14px;
+    gap: 5px;
   }
 }
