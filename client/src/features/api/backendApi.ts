@@ -88,4 +88,6 @@ export const backendApi = {
   getConversation: (userId: string) => apiClient.get<Message[]>(`/messages/${userId}`),
   getUnreadMessageCount: () => apiClient.get<{ count: number }>('/messages/unread-count'),
   markMessageAsRead: (messageId: string) => apiClient.put<Message>(`/messages/${messageId}/read`),
+  markConversationAsRead: (userId: string) =>
+    apiClient.put<{ modifiedCount: number }>(`/messages/${userId}/read-all`),
 };

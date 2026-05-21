@@ -38,6 +38,19 @@ export const sendMessage = createAsyncThunk(
   }
 );
 
+
+export const markConversationAsRead = createAsyncThunk(
+  'messages/markConversationAsRead',
+  async (userId: string, { rejectWithValue }) => {
+    try {
+      await backendApi.markConversationAsRead(userId);
+      return userId;
+    } catch (error) {
+      return rejectWithValue(normalizeError(error, 'Failed to mark conversation as read'));
+    }
+  }
+);
+
 export const fetchUnreadMessageCount = createAsyncThunk(
   'messages/fetchUnreadMessageCount',
   async (_, { rejectWithValue }) => {

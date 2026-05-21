@@ -42,6 +42,27 @@
   line-height: 1.1;
 }
 
+
+.messageButton {
+  display: inline-flex;
+  min-width: 160px;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: #efefef;
+  color: #111827;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 140ms ease, transform 140ms ease;
+}
+
+.messageButton:hover {
+  background: #e5e5e5;
+  transform: translateY(-1px);
+}
+
 .stats {
   display: flex;
   flex-wrap: wrap;

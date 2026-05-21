@@ -160,6 +160,40 @@ export const getConversations = async (req: AuthRequest, res: Response): Promise
 };
 
 /**
+ * @desc    Mark all incoming messages in a conversation as read
+ * @route   PUT /api/messages/:userId/read-all
+ * @access  Private
+ */
+export const markConversationAsRead = async (req: AuthRequest, res: Response): Promise<void> => {
+    try {
+        const userId = req.params.userId;
+
+        if (!req.user) {
+            sendError(res, 'Not authorized', 401, 'UNAUTHORIZED');
+            return;
+        }
+
+        if (!userId || Array.isArray(userId) || !Types.ObjectId.isValid(userId)) {
+            sendError(res, 'Invalid user ID', 400, 'INVALID_ID');
+            return;
+        }
+
+        const result = await Message.updateMany(
+            {
+                sender: userId,
+                receiver: req.user._id,
+                read: false,
+            },
+            { $set: { read: true } }
+        );
+
+        sendSuccess(res, { modifiedCount: result.modifiedCount });
+    } catch (error: unknown) {
+        sendError(res, getErrorMessage(error), 500, 'INTERNAL_ERROR');
+    }
+};
+
+/**
  * @desc    Mark message as read
  * @route   PUT /api/messages/:id/read
  * @access  Private

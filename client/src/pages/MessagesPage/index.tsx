@@ -1,6 +1,6 @@
 import { Send } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { io } from 'socket.io-client';
 import { AppLayout } from '../../components/layout/AppLayout';
 import { Avatar } from '../../components/ui/Avatar';
@@ -8,9 +8,19 @@ import { Button } from '../../components/ui/Button';
 import { StatusView } from '../../components/ui/StatusView';
 import type { Message, User } from '../../features/api/types';
 import { receiveMessage } from '../../features/messages/messagesSlice';
-import { fetchConversation, fetchConversations, sendMessage } from '../../features/messages/thunkMessages';
+import {
+  fetchConversation,
+  fetchConversations,
+  markConversationAsRead,
+  sendMessage,
+} from '../../features/messages/thunkMessages';
 import { useAppDispatch, useAppSelector } from '../../features/store';
 import styles from './MessagesPage.module.css';
+
+type ChatUser = Pick<User, '_id' | 'username' | 'avatar'>;
+type MessagesLocationState = { selectedUser?: ChatUser } | null;
+
+const EmojiPicker = lazy(() => import('emoji-picker-react'));
 
 const getUserId = (user: Message['sender'] | Message['receiver']) => {
   if (typeof user === 'string') {
@@ -48,10 +58,15 @@ const formatMessageDate = (date?: string) => {
 
 export const MessagesPage = () => {
   const dispatch = useAppDispatch();
+  const location = useLocation();
+  const initialChatUser = (location.state as MessagesLocationState)?.selectedUser;
   const { conversations, currentConversation, isLoading, isSending, error } = useAppSelector((state) => state.messages);
   const currentUser = useAppSelector((state) => state.auth.user);
   const [selectedConversation, setSelectedConversation] = useState<string | null>(null);
   const [messageText, setMessageText] = useState('');
+  const [isEmojiPickerOpen, setIsEmojiPickerOpen] = useState(false);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const emojiControlRef = useRef<HTMLDivElement | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -59,17 +74,21 @@ export const MessagesPage = () => {
   }, [dispatch]);
 
   useEffect(() => {
-    if (!selectedConversation && conversations.length > 0) {
-      setSelectedConversation(conversations[0].user._id);
+    if (initialChatUser?._id) {
+      setSelectedConversation(initialChatUser._id);
     }
-  }, [conversations, selectedConversation]);
+  }, [initialChatUser?._id]);
 
   useEffect(() => {
     if (!selectedConversation) {
       return;
     }
 
-    void dispatch(fetchConversation(selectedConversation));
+    void dispatch(fetchConversation(selectedConversation)).then(() => {
+      void dispatch(markConversationAsRead(selectedConversation)).then(() => {
+        void dispatch(fetchConversations());
+      });
+    });
   }, [dispatch, selectedConversation]);
 
   useEffect(() => {
@@ -83,7 +102,9 @@ export const MessagesPage = () => {
     socket.emit('joinRoom', roomId);
     socket.on('message', (message: Message) => {
       dispatch(receiveMessage(message));
-      void dispatch(fetchConversations());
+      void dispatch(markConversationAsRead(selectedConversation)).then(() => {
+        void dispatch(fetchConversations());
+      });
     });
 
     return () => {
@@ -97,9 +118,40 @@ export const MessagesPage = () => {
     messagesEndRef.current?.scrollIntoView({ block: 'end' });
   }, [currentConversation.length, selectedConversation]);
 
+  useEffect(() => {
+    if (!isEmojiPickerOpen) {
+      return undefined;
+    }
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!emojiControlRef.current?.contains(event.target as Node)) {
+        setIsEmojiPickerOpen(false);
+      }
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    return () => document.removeEventListener('pointerdown', handlePointerDown);
+  }, [isEmojiPickerOpen]);
+
   const selectedConv = conversations.find((conv) => conv.user._id === selectedConversation);
-  const chatUser = selectedConv?.user as Pick<User, '_id' | 'username' | 'avatar'> | undefined;
+  const chatUser = selectedConv?.user ?? initialChatUser;
+  const shouldShowPendingConversation = Boolean(initialChatUser && !selectedConv);
   const firstMessageDate = currentConversation[0]?.createdAt;
+
+  const handleEmojiSelect = (emoji: string) => {
+    const input = inputRef.current;
+    const selectionStart = input?.selectionStart ?? messageText.length;
+    const selectionEnd = input?.selectionEnd ?? selectionStart;
+    const nextText = `${messageText.slice(0, selectionStart)}${emoji}${messageText.slice(selectionEnd)}`.slice(0, 1000);
+    const nextCursorPosition = Math.min(selectionStart + emoji.length, nextText.length);
+
+    setMessageText(nextText);
+    setIsEmojiPickerOpen(false);
+    requestAnimationFrame(() => {
+      inputRef.current?.focus();
+      inputRef.current?.setSelectionRange(nextCursorPosition, nextCursorPosition);
+    });
+  };
 
   const handleSendMessage = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -111,6 +163,7 @@ export const MessagesPage = () => {
 
     await dispatch(sendMessage({ receiverId: selectedConversation, text }));
     setMessageText('');
+    setIsEmojiPickerOpen(false);
     void dispatch(fetchConversations());
   };
 
@@ -122,10 +175,23 @@ export const MessagesPage = () => {
             <h2>{currentUser?.username ?? 'Messages'}</h2>
             {isLoading ? <StatusView title="Loading..." /> : null}
             {error ? <StatusView title="Error" description={error} /> : null}
-            {!isLoading && !error && conversations.length === 0 ? (
+            {!isLoading && !error && !initialChatUser && conversations.length === 0 ? (
               <StatusView title="No messages" description="Start a conversation" />
             ) : null}
             <div className={styles.conversationList}>
+              {shouldShowPendingConversation && initialChatUser ? (
+                <button
+                  key={initialChatUser._id}
+                  className={[styles.conversationItem, styles.active].join(' ')}
+                  onClick={() => setSelectedConversation(initialChatUser._id)}
+                >
+                  <Avatar src={initialChatUser.avatar} username={initialChatUser.username} size="sm" />
+                  <div className={styles.conversationInfo}>
+                    <strong>{initialChatUser.username}</strong>
+                    <p>Start a conversation</p>
+                  </div>
+                </button>
+              ) : null}
               {conversations.map((conv) => (
                 <button
                   key={conv.user._id}
@@ -176,19 +242,46 @@ export const MessagesPage = () => {
                   <div ref={messagesEndRef} />
                 </div>
                 <form className={styles.messageForm} onSubmit={handleSendMessage}>
-                  <input
-                    value={messageText}
-                    onChange={(event) => setMessageText(event.target.value)}
-                    placeholder="Write message"
-                    maxLength={1000}
-                  />
+                  <div className={styles.inputShell}>
+                    <div className={styles.emojiControl} ref={emojiControlRef}>
+                      <button
+                        className={styles.emojiButton}
+                        type="button"
+                        aria-label="Choose emoji"
+                        aria-expanded={isEmojiPickerOpen}
+                        onClick={() => setIsEmojiPickerOpen((isOpen) => !isOpen)}
+                      >
+                        <img src="/emoji.svg" alt="" />
+                      </button>
+                      {isEmojiPickerOpen ? (
+                        <div className={styles.emojiPicker}>
+                          <Suspense fallback={<div className={styles.emojiPickerLoading}>Loading...</div>}>
+                            <EmojiPicker
+                              height={360}
+                              width={320}
+                              lazyLoadEmojis
+                              previewConfig={{ showPreview: false }}
+                              onEmojiClick={(emojiData) => handleEmojiSelect(emojiData.emoji)}
+                            />
+                          </Suspense>
+                        </div>
+                      ) : null}
+                    </div>
+                    <input
+                      ref={inputRef}
+                      value={messageText}
+                      onChange={(event) => setMessageText(event.target.value)}
+                      placeholder="Write message"
+                      maxLength={1000}
+                    />
+                  </div>
                   <Button type="submit" variant="primary" disabled={!messageText.trim() || isSending}>
                     <Send size={18} />
                   </Button>
                 </form>
               </>
             ) : (
-              <StatusView title="Select a conversation" description="Choose a conversation from the list" />
+              <StatusView title="Select chat" description="Choose a conversation from the list" />
             )}
           </main>
         </div>

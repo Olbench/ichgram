@@ -6,6 +6,7 @@
 .container {
   display: grid;
   grid-template-columns: 360px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   gap: 0;
   border: 1px solid #dbdbdb;
   overflow: hidden;
@@ -94,13 +95,16 @@
 
 .chatArea {
   display: flex;
-  flex-direction: column;
   min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
   background: #ffffff;
 }
 
 .chatHeader {
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
   min-height: 74px;
   border-bottom: 1px solid #dbdbdb;
@@ -121,11 +125,13 @@
 }
 
 .messages {
-  flex: 1;
+  flex: 1 1 auto;
   display: flex;
+  min-height: 0;
   flex-direction: column;
   gap: 10px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 48px 24px 28px;
 }
 
@@ -207,26 +213,98 @@
 
 .messageForm {
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
   gap: 10px;
+  border-top: 1px solid #efefef;
+  background: #ffffff;
   padding: 18px 24px 28px;
 }
 
-.messageForm input {
+
+.inputShell {
+  position: relative;
+  display: flex;
   flex: 1;
+  min-width: 0;
+  align-items: center;
+}
+
+.emojiControl {
+  position: absolute;
+  left: 10px;
+  z-index: 2;
+  display: inline-flex;
+}
+
+.emojiButton {
+  display: inline-flex;
+  width: 34px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  transition: background 140ms ease;
+}
+
+.emojiButton:hover,
+.emojiButton:focus-visible {
+  background: #f3f4f6;
+  outline: none;
+}
+
+.emojiButton img {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+.emojiPicker {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 16px);
+  z-index: 4;
+  border-radius: 10px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.18);
+}
+
+.emojiPickerLoading {
+  display: grid;
+  width: 320px;
+  height: 120px;
+  place-items: center;
+  border: 1px solid #dbdbdb;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #737373;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.emojiPicker :global(.EmojiPickerReact) {
+  border-color: #dbdbdb !important;
+  font-family: inherit !important;
+}
+
+.inputShell input {
+  width: 100%;
   min-width: 0;
   border: 1px solid #dbdbdb;
   border-radius: 999px;
-  padding: 14px 22px;
+  padding: 14px 22px 14px 52px;
   font: inherit;
   outline: none;
 }
 
-.messageForm input:focus {
+.inputShell input:focus {
   border-color: #a8a8a8;
 }
 
-.messageForm button {
+.messageForm > button {
   width: 44px;
   min-width: 44px;
   height: 44px;
@@ -270,4 +348,11 @@
   .messageForm {
     padding: 14px;
   }
+
+  .emojiPicker {
+    left: -8px;
+    transform: scale(0.9);
+    transform-origin: bottom left;
+  }
+
 }

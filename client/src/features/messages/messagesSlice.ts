@@ -5,6 +5,7 @@ import {
   fetchConversation,
   sendMessage,
   fetchUnreadMessageCount,
+  markConversationAsRead,
 } from './thunkMessages';
 
 type MessagesState = {
@@ -85,6 +86,21 @@ export const messagesSlice = createSlice({
       .addCase(sendMessage.rejected, (state, action) => {
         state.isSending = false;
         state.error = String(action.payload ?? 'Failed to send message');
+      })
+      .addCase(markConversationAsRead.fulfilled, (state, action) => {
+        const conversation = state.conversations.find((item) => item.user._id === action.payload);
+
+        if (conversation) {
+          state.unreadCount = Math.max(0, state.unreadCount - conversation.unreadCount);
+          conversation.unreadCount = 0;
+        }
+
+        if (state.currentUserId === action.payload) {
+          state.currentConversation = state.currentConversation.map((message) => {
+            const senderId = typeof message.sender === 'string' ? message.sender : message.sender._id;
+            return senderId === action.payload ? { ...message, read: true } : message;
+          });
+        }
       })
       .addCase(fetchUnreadMessageCount.fulfilled, (state, action) => {
         state.unreadCount = action.payload;
