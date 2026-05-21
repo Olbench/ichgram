@@ -1,11 +1,12 @@
-import { Edit2, Heart, Trash2 } from 'lucide-react';
+import { Heart, MoreHorizontal, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import type { Post } from '../../features/api/types';
 import { addComment, deleteComment, fetchPostComments, toggleCommentLike } from '../../features/comments/thunkComments';
-import { toggleFollow } from '../../features/follows/thunkFollows';
+import { fetchFollowStatus, toggleFollow } from '../../features/follows/thunkFollows';
 import { deletePost, togglePostLike, updatePost } from '../../features/posts/thunkPosts';
 import { useAppDispatch, useAppSelector } from '../../features/store';
+import { formatCompactRelativeTime } from '../../utils/formatRelativeTime';
 import { Avatar } from '../ui/Avatar';
 import { Button } from '../ui/Button';
 import styles from './PostCard.module.css';
@@ -25,9 +26,11 @@ const getAuthor = (post: Post) => {
 
 export const PostCard = ({ post, showActions = false }: PostCardProps) => {
   const dispatch = useAppDispatch();
+  const navigate = useNavigate();
   const [commentText, setCommentText] = useState('');
   const [commentsOpen, setCommentsOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [editCaption, setEditCaption] = useState(post.caption || '');
   const currentUser = useAppSelector((state) => state.auth.user);
   const comments = useAppSelector((state) => state.comments.byPostId[post._id] ?? []);
@@ -40,13 +43,19 @@ export const PostCard = ({ post, showActions = false }: PostCardProps) => {
   const followStatus = useAppSelector((state) => 
     state.follows.statusByUserId[author._id]
   );
-  const isFollowing = followStatus?.isFollowing || false;
+  const shouldShowFollowButton = !isOwnPost && followStatus?.isFollowing === false;
 
   useEffect(() => {
     if (commentsOpen) {
       void dispatch(fetchPostComments(post._id));
     }
   }, [commentsOpen, dispatch, post._id]);
+
+  useEffect(() => {
+    if (!isOwnPost) {
+      void dispatch(fetchFollowStatus(author._id));
+    }
+  }, [author._id, dispatch, isOwnPost]);
 
   const handleAddComment = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -77,6 +86,24 @@ export const PostCard = ({ post, showActions = false }: PostCardProps) => {
     void dispatch(toggleFollow(author._id));
   };
 
+  const handleCopyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}/posts/${post._id}`);
+    } catch {
+      console.error('Failed to copy post link');
+    } finally {
+      setMenuOpen(false);
+    }
+  };
+
+  const handleDeletePost = async () => {
+    await dispatch(deletePost(post._id));
+    setMenuOpen(false);
+    if (showActions) {
+      navigate('/');
+    }
+  };
+
   return (
     <article className={styles.card}>
       <header className={styles.header}>
@@ -86,8 +113,8 @@ export const PostCard = ({ post, showActions = false }: PostCardProps) => {
           </div>
           <div className={styles.authorMeta}>
             <strong>{author.username}</strong>
-            <small>2 wek</small>
-            {!isOwnPost && (
+            <small>{formatCompactRelativeTime(post.createdAt)}</small>
+            {shouldShowFollowButton ? (
               <>
                 <span>•</span>
                 <button 
@@ -98,33 +125,46 @@ export const PostCard = ({ post, showActions = false }: PostCardProps) => {
                     handleFollowToggle();
                   }}
                 >
-                  {isFollowing ? 'following' : 'follow'}
+                  follow
                 </button>
               </>
-            )}
+            ) : null}
           </div>
         </Link>
         {showActions && (
           <div className={styles.headerActions}>
-            {canEditPost ? (
-              <button
-                className={styles.iconButton}
-                type="button"
-                aria-label="Edit post"
-                onClick={() => setIsEditing(true)}
-              >
-                <Edit2 size={18} />
-              </button>
-            ) : null}
-            {canDeletePost ? (
-              <button
-                className={styles.iconButton}
-                type="button"
-                aria-label="Delete post"
-                onClick={() => dispatch(deletePost(post._id))}
-              >
-                <Trash2 size={18} />
-              </button>
+            <button
+              className={styles.iconButton}
+              type="button"
+              aria-label="Post menu"
+              onClick={() => setMenuOpen(true)}
+            >
+              <MoreHorizontal size={20} />
+            </button>
+            {menuOpen ? (
+              <div className={styles.menuOverlay} role="presentation" onClick={() => setMenuOpen(false)}>
+                <div className={styles.menuPanel} role="menu" onClick={(event) => event.stopPropagation()}>
+                  {canEditPost ? (
+                    <button type="button" className={styles.menuAction} onClick={() => {
+                      setIsEditing(true);
+                      setMenuOpen(false);
+                    }}>
+                      Edit
+                    </button>
+                  ) : null}
+                  {canDeletePost ? (
+                    <button type="button" className={styles.deleteAction} onClick={handleDeletePost}>
+                      Delete
+                    </button>
+                  ) : null}
+                  <button type="button" className={styles.menuAction} onClick={handleCopyLink}>
+                    Copy link
+                  </button>
+                  <button type="button" className={styles.menuAction} onClick={() => setMenuOpen(false)}>
+                    Cancel
+                  </button>
+                </div>
+              </div>
             ) : null}
           </div>
         )}

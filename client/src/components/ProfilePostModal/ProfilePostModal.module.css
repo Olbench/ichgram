@@ -10,7 +10,7 @@
 
 .modal {
   position: relative;
-  width: min(1120px, calc(100vw - 72px));
+  width: min(1120px, 100%);
   height: min(86vh, 760px);
   background: #ffffff;
   display: grid;
@@ -276,9 +276,9 @@
   }
 }
 
-@media (max-width: 980px) {
+@media (max-width: 1180px) {
   .modal {
-    width: min(94vw, 940px);
+    width: 100%;
     grid-template-columns: 1fr;
     height: min(90vh, 760px);
   }

@@ -34,10 +34,10 @@
 }
 
 .searchInput {
-  width: 100%;
-  background: #efefef;
+  /* width: 100%; */
+  /* background: #efefef; */
   border-radius: 8px;
-  padding: 8px 16px;
+  /* padding: 8px 16px; */
   border: none;
 }
 

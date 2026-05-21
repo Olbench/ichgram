@@ -38,3 +38,36 @@ export const formatRelativeTime = (timestamp: string): string => {
   const diffInYears = Math.floor(diffInDays / 365);
   return diffInYears === 1 ? '1 year ago' : `${diffInYears} years ago`;
 };
+
+export const formatCompactRelativeTime = (timestamp: string): string => {
+  const now = new Date();
+  const past = new Date(timestamp);
+  const diffInSeconds = Math.max(0, Math.floor((now.getTime() - past.getTime()) / 1000));
+
+  if (diffInSeconds < 60) {
+    return '1 m.';
+  }
+
+  const diffInMinutes = Math.floor(diffInSeconds / 60);
+  if (diffInMinutes < 60) {
+    return `${diffInMinutes} m.`;
+  }
+
+  const diffInHours = Math.floor(diffInMinutes / 60);
+  if (diffInHours < 24) {
+    return `${diffInHours} h.`;
+  }
+
+  const diffInDays = Math.floor(diffInHours / 24);
+  if (diffInDays < 7) {
+    return `${diffInDays} d`;
+  }
+
+  const diffInWeeks = Math.floor(diffInDays / 7);
+  if (diffInWeeks < 52) {
+    return `${diffInWeeks} wek`;
+  }
+
+  const diffInYears = Math.floor(diffInWeeks / 52);
+  return `${diffInYears} y`;
+};

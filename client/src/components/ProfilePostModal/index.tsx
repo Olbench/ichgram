@@ -160,17 +160,19 @@ export const ProfilePostModal = ({ post, onClose }: ProfilePostModalProps) => {
             </div>
           </header>
 
-          <div className={styles.captionBlock}>
-            <Link to={`/users/${author.username}`} className={styles.inlineUser}>
-              <Avatar src={author.avatar} username={author.username} size={32} />
-            </Link>
-            <p>
-              <Link to={`/users/${author.username}`} className={styles.inlineUserName}>
-                <strong>{author.username}</strong>
-              </Link>{' '}
-              {post.caption || 'No caption'}
-            </p>
-          </div>
+          {post.caption?.trim() ? (
+            <div className={styles.captionBlock}>
+              <Link to={`/users/${author.username}`} className={styles.inlineUser}>
+                <Avatar src={author.avatar} username={author.username} size={32} />
+              </Link>
+              <p>
+                <Link to={`/users/${author.username}`} className={styles.inlineUserName}>
+                  <strong>{author.username}</strong>
+                </Link>{' '}
+                {post.caption}
+              </p>
+            </div>
+          ) : null}
 
           <div className={styles.comments}>
             {commentsLoading ? <p className={styles.note}>Loading comments...</p> : null}
