@@ -4,7 +4,7 @@ import { X } from 'lucide-react';
 import { AppLayout } from '../../components/layout/AppLayout';
 import { ProfileHeader } from '../../components/ProfileHeader';
 import { ProfilePostGrid } from '../../components/ProfilePostGrid';
-import { ProfilePostModal } from '../../components/ProfilePostModal';
+import { PostModal } from '../../components/PostModal';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { Textarea } from '../../components/ui/Textarea';
@@ -90,8 +90,6 @@ export const ProfilePage = () => {
     return null;
   }
 
-  const selectedPost = userPosts.find((post) => post._id === selectedPostId) ?? null;
-
   return (
     <AppLayout>
       <section className={styles.page}>
@@ -139,13 +137,15 @@ export const ProfilePage = () => {
             </div>
           </div>
         ) : null}
-        {postsLoading ? <p className={styles.state}>Loading posts...</p> : null}
+        {postsLoading ? <p className={styles.state}>Loading...</p> : null}
         {postsError ? <p className={styles.state}>{postsError}</p> : null}
         {!postsLoading && !postsError && userPosts.length > 0 ? (
           <ProfilePostGrid posts={userPosts} onPostClick={(post) => setSelectedPostId(post._id)} />
         ) : null}
         {!postsLoading && !postsError && userPosts.length === 0 ? <p className={styles.state}>No posts yet</p> : null}
-        {selectedPost ? <ProfilePostModal post={selectedPost} onClose={() => setSelectedPostId(null)} /> : null}
+        {selectedPostId ? (
+          <PostModal postId={selectedPostId} isOpen={!!selectedPostId} onClose={() => setSelectedPostId(null)} />
+        ) : null}
       </section>
     </AppLayout>
   );

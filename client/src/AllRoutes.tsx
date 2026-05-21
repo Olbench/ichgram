@@ -1,13 +1,13 @@
 import type { ReactElement } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { CreatePostPage } from './pages/CreatePostPage';
+import { ExplorePage } from './pages/ExplorePage';
 import { FeedPage } from './pages/FeedPage';
 import { FollowsPage } from './pages/FollowsPage';
 import { LoginPage } from './pages/LoginPage';
 import { MessagesPage } from './pages/MessagesPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { NotificationsPage } from './pages/NotificationsPage';
-import { PostDetailPage } from './pages/PostDetailPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { RegisterPage } from './pages/RegisterPage';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
@@ -109,6 +109,14 @@ export const AllRoutes = () => (
       }
     />
     <Route
+      path="/explore"
+      element={
+        <ProtectedRoute>
+          <ExplorePage />
+        </ProtectedRoute>
+      }
+    />
+    <Route
       path="/users/:userId/:type"
       element={
         <ProtectedRoute>
@@ -129,14 +137,6 @@ export const AllRoutes = () => (
       element={
         <ProtectedRoute>
           <NotificationsPage />
-        </ProtectedRoute>
-      }
-    />
-    <Route
-      path="/posts/:postId"
-      element={
-        <ProtectedRoute>
-          <PostDetailPage />
         </ProtectedRoute>
       }
     />

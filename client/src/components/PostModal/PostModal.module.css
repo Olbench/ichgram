@@ -1,0 +1,467 @@
+.modalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.modalContent {
+  position: relative;
+  max-width: 1200px;
+  max-height: 90vh;
+  width: 100%;
+  height: min(86vh, 760px);
+  background: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.closeButton {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: rgba(0, 0, 0, 0.7);
+  border: none;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+  transition: background 0.2s ease;
+}
+
+.closeButton:hover {
+  background: rgba(0, 0, 0, 0.9);
+}
+
+.closeButton svg {
+  color: #fff;
+}
+
+.imageSection {
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.imageSection img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.contentSection {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  max-height: 90vh;
+}
+
+.postHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid #efefef;
+}
+
+.postHeader a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: #262626;
+}
+
+.postHeader strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.menuWrap {
+  position: relative;
+}
+
+.menuButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 50%;
+  transition: background 0.2s;
+}
+
+.menuButton:hover {
+  background: #f3f4f6;
+}
+
+.menuOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.65);
+}
+
+.menuPanel {
+  width: min(92vw, 400px);
+  overflow: hidden;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 18px 38px rgba(15, 23, 42, 0.22);
+}
+
+.menuAction,
+.deleteAction {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid #ececec;
+  background: transparent;
+  cursor: pointer;
+  padding: 13px 12px;
+  color: #111827;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.deleteAction {
+  color: #dc2626;
+  font-weight: 600;
+}
+
+.menuAction:hover,
+.deleteAction:hover {
+  background: #f9fafb;
+}
+
+.menuPanel button:last-child {
+  border-bottom: 0;
+}
+
+.commentsSection {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.caption {
+  display: flex;
+  gap: 12px;
+}
+
+.caption a {
+  text-decoration: none;
+}
+
+.caption strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: #262626;
+}
+
+.caption p {
+  margin: 0;
+  font-size: 14px;
+  color: #262626;
+  line-height: 1.5;
+}
+
+.comment {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.comment a {
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.commentBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.commentBody strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: #262626;
+}
+
+.commentBody p {
+  margin: 0;
+  font-size: 14px;
+  color: #262626;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.commentMeta {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: #8e8e8e;
+}
+
+.commentLikeButton {
+  background: none;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #262626;
+  flex-shrink: 0;
+}
+
+.commentLikeButton:hover {
+  opacity: 0.6;
+}
+
+.commentLikeButton.liked {
+  color: #ed4956;
+}
+
+.actionsSection {
+  border-top: 1px solid #efefef;
+  padding: 6px 16px;
+}
+
+.actions {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.iconButton {
+  background: none;
+  border: none;
+  padding: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.iconButton:hover {
+  opacity: 0.6;
+}
+
+.iconButton.liked {
+  color: #ed4956;
+}
+
+.likes {
+  padding: 0 16px 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #262626;
+}
+
+.timestamp {
+  padding: 0 16px 12px;
+  font-size: 10px;
+  color: #8e8e8e;
+  text-transform: uppercase;
+}
+
+.commentForm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px;
+  border-top: 1px solid #efefef;
+  position: relative;
+}
+
+.emojiControl {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.emojiButton {
+  display: inline-flex;
+  width: 24px;
+  height: 24px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  transition: opacity 0.2s;
+}
+
+.emojiButton:hover {
+  opacity: 0.6;
+}
+
+.emojiButton img {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+.emojiPicker {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 16px);
+  z-index: 10;
+  border-radius: 10px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.18);
+}
+
+.emojiPickerLoading {
+  display: grid;
+  width: 320px;
+  height: 120px;
+  place-items: center;
+  border: 1px solid #dbdbdb;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #737373;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.emojiPicker :global(.EmojiPickerReact) {
+  border-color: #dbdbdb !important;
+  font-family: inherit !important;
+}
+
+.commentForm input {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-size: 14px;
+  padding: 0 8px;
+}
+
+.commentForm button {
+  background: none;
+  border: none;
+  color: #0095f6;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+}
+
+.commentForm button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.commentForm button:not(:disabled):hover {
+  color: #00376b;
+}
+
+.loader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  color: #8e8e8e;
+  grid-column: 1 / -1;
+}
+
+.error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  padding: 40px;
+  text-align: center;
+  grid-column: 1 / -1;
+}
+
+.error h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #262626;
+  margin-bottom: 8px;
+}
+
+.error p {
+  font-size: 14px;
+  color: #8e8e8e;
+}
+
+@media (max-width: 768px) {
+  .modalOverlay {
+    padding: 0;
+  }
+
+  .modalContent {
+    max-width: 100%;
+    max-height: 100vh;
+    border-radius: 0;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .closeButton {
+    top: 12px;
+    right: 12px;
+  }
+
+  .imageSection {
+    max-height: 50vh;
+  }
+
+  .contentSection {
+    max-height: 50vh;
+  }
+}

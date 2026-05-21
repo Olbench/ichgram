@@ -175,10 +175,10 @@ export const AppLayout = ({ children }: AppLayoutProps) => {
             <img className={styles.icon} src="/sidebar/search.svg" alt="" />
             <span>Search</span>
           </NavLink>
-          <button className={`${styles.link} ${styles.desktopOnly}`} type="button">
+          <NavLink to="/explore" className={({ isActive }) => `${isActive ? styles.activeLink : styles.link} ${styles.desktopOnly}`}>
             <img className={styles.icon} src="/sidebar/explore.svg" alt="" />
             <span>Explore</span>
-          </button>
+          </NavLink>
           <NavLink to="/messages" className={({ isActive }) => (isActive ? styles.activeLink : styles.link)}>
             <div className={styles.iconWrapper}>
               <img className={styles.icon} src="/sidebar/messages.svg" alt="" />
@@ -229,7 +229,7 @@ export const AppLayout = ({ children }: AppLayoutProps) => {
           <nav className={styles.footerNav} aria-label="Footer navigation">
             <NavLink to="/">Home</NavLink>
             <NavLink to="/search">Search</NavLink>
-            <button type="button">Explore</button>
+            <NavLink to="/explore">Explore</NavLink>
             <NavLink to="/messages">Messages</NavLink>
             <NavLink to="/notifications">Notifications</NavLink>
             <NavLink to="/create">Create</NavLink>

@@ -1,9 +1,9 @@
 .field {
   display: grid;
-  gap: 7px;
+  gap: 35px;
   text-align: left;
   color: #374151;
-  font-size: 14px;
+  font-size: 24px;
   font-weight: 700;
 }
 

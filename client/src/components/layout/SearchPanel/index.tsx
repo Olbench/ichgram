@@ -85,7 +85,7 @@ export const SearchPanel = memo(({ isOpen, onClose }: SearchPanelProps) => {
         {/* Conditional rendering: only render content when panel is open */}
         {isOpen && (
           <div className={styles.content}>
-            <h2 className={styles.heading}>Search</h2>
+            {/* <h2 className={styles.heading}>Search</h2> */}
 
             <div className={styles.searchInputWrapper}>
               <Input

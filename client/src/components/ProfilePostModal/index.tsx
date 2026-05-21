@@ -1,6 +1,6 @@
-import { Heart, MessageCircle, MoreHorizontal } from 'lucide-react';
+import { Heart, MessageCircle, Ellipsis } from 'lucide-react';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import type { Post } from '../../features/api/types';
 import { addComment, fetchPostComments, toggleCommentLike } from '../../features/comments/thunkComments';
 import { deletePost, togglePostLike } from '../../features/posts/thunkPosts';
@@ -43,7 +43,6 @@ const formatCommentTime = (timestamp: string): string => {
 
 export const ProfilePostModal = ({ post, onClose }: ProfilePostModalProps) => {
   const dispatch = useAppDispatch();
-  const navigate = useNavigate();
   const [commentText, setCommentText] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
   const [isEmojiPickerOpen, setIsEmojiPickerOpen] = useState(false);
@@ -124,18 +123,6 @@ export const ProfilePostModal = ({ post, onClose }: ProfilePostModalProps) => {
     onClose();
   };
 
-  const handleGoToPost = () => {
-    setMenuOpen(false);
-    onClose();
-    navigate(`/posts/${post._id}`);
-  };
-
-  const handleEditPost = () => {
-    setMenuOpen(false);
-    onClose();
-    navigate(`/posts/${post._id}`);
-  };
-
   const handleCopyLink = async () => {
     const link = `${window.location.origin}/posts/${post._id}`;
     try {
@@ -162,7 +149,7 @@ export const ProfilePostModal = ({ post, onClose }: ProfilePostModalProps) => {
               aria-label="Post menu"
               onClick={() => setMenuOpen((value) => !value)}
             >
-              <MoreHorizontal size={18} />
+              <Ellipsis size={18} />
             </button>
             {menuOpen ? (
               <div className={styles.menuOverlay} role="presentation" onClick={() => setMenuOpen(false)}>
@@ -172,14 +159,6 @@ export const ProfilePostModal = ({ post, onClose }: ProfilePostModalProps) => {
                       Delete post
                     </button>
                   ) : null}
-                  {canDeletePost ? (
-                    <button type="button" className={styles.menuAction} onClick={handleEditPost}>
-                      Edit
-                    </button>
-                  ) : null}
-                  <button type="button" className={styles.menuAction} onClick={handleGoToPost}>
-                    Go to post
-                  </button>
                   <button type="button" className={styles.menuAction} onClick={handleCopyLink}>
                     Copy link
                   </button>

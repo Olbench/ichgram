@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom';
 import { AppLayout } from '../../components/layout/AppLayout';
 import { Avatar } from '../../components/ui/Avatar';
 import { Button } from '../../components/ui/Button';
-import { StatusView } from '../../components/ui/StatusView';
 import { useNotifications } from '../../hooks/useNotifications';
 import styles from './NotificationsPage.module.css';
 
@@ -28,10 +27,13 @@ export const NotificationsPage = () => {
             </Button>
           ) : null}
         </div>
-        {isLoading ? <StatusView title="Loading notifications..." /> : null}
-        {error ? <StatusView title="Could not load notifications" description={error} /> : null}
+        {isLoading ? <p className={styles.state}>Loading...</p> : null}
+        {error ? <p className={styles.state}>{error}</p> : null}
         {!isLoading && !error && items.length === 0 ? (
-          <StatusView title="No notifications" description="You'll see notifications here when someone interacts with you" />
+          <div className={styles.emptyState}>
+            <h2>No notifications</h2>
+            <p>You'll see notifications here when someone interacts with you</p>
+          </div>
         ) : null}
         <div className={styles.list}>
           {items.map((notification) => {

@@ -1,4 +1,4 @@
-import { Heart, MoreHorizontal } from 'lucide-react';
+import { Heart, Ellipsis } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import type { Post } from '../../features/api/types';
@@ -132,7 +132,7 @@ export const PostCard = ({ post, showActions = false }: PostCardProps) => {
               aria-label="Post menu"
               onClick={() => setMenuOpen(true)}
             >
-              <MoreHorizontal size={20} />
+              <Ellipsis size={20} />
             </button>
             {menuOpen ? (
               <div className={styles.menuOverlay} role="presentation" onClick={() => setMenuOpen(false)}>

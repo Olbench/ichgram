@@ -3,8 +3,7 @@ import { useParams } from 'react-router-dom';
 import { AppLayout } from '../../components/layout/AppLayout';
 import { ProfilePostGrid } from '../../components/ProfilePostGrid';
 import { ProfileHeader } from '../../components/ProfileHeader';
-import { ProfilePostModal } from '../../components/ProfilePostModal';
-import { StatusView } from '../../components/ui/StatusView';
+import { PostModal } from '../../components/PostModal';
 import { fetchFollowStatus, toggleFollow } from '../../features/follows/thunkFollows';
 import { fetchUserPosts } from '../../features/posts/thunkPosts';
 import { fetchUserProfile } from '../../features/profile/thunkProfile';
@@ -36,13 +35,11 @@ export const UserProfilePage = () => {
     }
   }, [currentProfile, dispatch]);
 
-  const selectedPost = (userPosts || []).find((post) => post._id === selectedPostId) ?? null;
-
   return (
     <AppLayout>
       <section className={styles.page}>
-        {isLoading ? <StatusView title="Loading profile..." /> : null}
-        {error ? <StatusView title="Profile unavailable" description={error} /> : null}
+        {isLoading ? <p className={styles.state}>Loading...</p> : null}
+        {error ? <p className={styles.state}>{error}</p> : null}
         {currentProfile ? (
           <>
             <ProfileHeader
@@ -55,13 +52,15 @@ export const UserProfilePage = () => {
               postsCount={userPosts?.length || 0}
               showMessageButton={currentUser?._id !== currentProfile._id}
             />
-            {postsLoading ? <StatusView title="Loading posts..." /> : null}
-            {postsError ? <StatusView title="Could not load posts" description={postsError} /> : null}
+            {postsLoading ? <p className={styles.state}>Loading...</p> : null}
+            {postsError ? <p className={styles.state}>{postsError}</p> : null}
             {!postsLoading && (userPosts || []).length > 0 ? (
               <ProfilePostGrid posts={userPosts || []} onPostClick={(post) => setSelectedPostId(post._id)} />
             ) : null}
-            {!postsLoading && !postsError && (userPosts || []).length === 0 ? <StatusView title="No posts yet" /> : null}
-            {selectedPost ? <ProfilePostModal post={selectedPost} onClose={() => setSelectedPostId(null)} /> : null}
+            {!postsLoading && !postsError && (userPosts || []).length === 0 ? <p className={styles.state}>No posts yet</p> : null}
+            {selectedPostId ? (
+              <PostModal postId={selectedPostId} isOpen={!!selectedPostId} onClose={() => setSelectedPostId(null)} />
+            ) : null}
           </>
         ) : null}
       </section>

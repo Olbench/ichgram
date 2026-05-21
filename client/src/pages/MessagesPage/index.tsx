@@ -5,7 +5,6 @@ import { io } from 'socket.io-client';
 import { AppLayout } from '../../components/layout/AppLayout';
 import { Avatar } from '../../components/ui/Avatar';
 import { Button } from '../../components/ui/Button';
-import { StatusView } from '../../components/ui/StatusView';
 import type { Message, User } from '../../features/api/types';
 import { receiveMessage } from '../../features/messages/messagesSlice';
 import {
@@ -173,10 +172,13 @@ export const MessagesPage = () => {
         <div className={styles.container}>
           <aside className={styles.sidebar}>
             <h2>{currentUser?.username ?? 'Messages'}</h2>
-            {isLoading ? <StatusView title="Loading..." /> : null}
-            {error ? <StatusView title="Error" description={error} /> : null}
+            {isLoading ? <p className={styles.state}>Loading...</p> : null}
+            {error ? <p className={styles.state}>{error}</p> : null}
             {!isLoading && !error && !initialChatUser && conversations.length === 0 ? (
-              <StatusView title="No messages" description="Start a conversation" />
+              <div className={styles.emptyState}>
+                <h3>No messages</h3>
+                <p>Start a conversation</p>
+              </div>
             ) : null}
             <div className={styles.conversationList}>
               {shouldShowPendingConversation && initialChatUser ? (
@@ -281,7 +283,10 @@ export const MessagesPage = () => {
                 </form>
               </>
             ) : (
-              <StatusView title="Select chat" description="Choose a conversation from the list" />
+              <div className={styles.selectChat}>
+                <h3>Select chat</h3>
+                <p>Choose a conversation from the list</p>
+              </div>
             )}
           </main>
         </div>

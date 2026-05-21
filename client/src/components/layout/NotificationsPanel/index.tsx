@@ -137,13 +137,13 @@ export const NotificationsPanel = memo(({ isOpen, onClose }: NotificationsPanelP
                             </small>
                           </div>
                           {notification.relatedPost && (
-                            <Link to={`/posts/${notification.relatedPost._id}`} className={styles.thumbnailLink}>
+                            <div className={styles.thumbnailLink}>
                               <img
                                 src={notification.relatedPost.image}
                                 alt="Post thumbnail"
                                 className={styles.thumbnail}
                               />
-                            </Link>
+                            </div>
                           )}
                           <span className={styles.unreadDot} />
                         </div>
@@ -190,13 +190,13 @@ export const NotificationsPanel = memo(({ isOpen, onClose }: NotificationsPanelP
                             </small>
                           </div>
                           {notification.relatedPost && (
-                            <Link to={`/posts/${notification.relatedPost._id}`} className={styles.thumbnailLink}>
+                            <div className={styles.thumbnailLink}>
                               <img
                                 src={notification.relatedPost.image}
                                 alt="Post thumbnail"
                                 className={styles.thumbnail}
                               />
-                            </Link>
+                            </div>
                           )}
                         </div>
                       );

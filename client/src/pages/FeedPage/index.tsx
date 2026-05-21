@@ -2,7 +2,6 @@ import { useEffect } from 'react';
 import { AppLayout } from '../../components/layout/AppLayout';
 import { PostCard } from '../../components/PostCard';
 import { Button } from '../../components/ui/Button';
-import { StatusView } from '../../components/ui/StatusView';
 import { fetchPosts } from '../../features/posts/thunkPosts';
 import { useAppDispatch, useAppSelector } from '../../features/store';
 import styles from './FeedPage.module.css';
@@ -24,10 +23,13 @@ export const FeedPage = () => {
   return (
     <AppLayout>
       <section className={styles.page}>
-        {isLoading && (items || []).length === 0 ? <StatusView title="Loading posts..." /> : null}
-        {error ? <StatusView title="Could not load posts" description={error} /> : null}
+        {isLoading && (items || []).length === 0 ? <p className={styles.loading}>Loading...</p> : null}
+        {error ? <p className={styles.error}>{error}</p> : null}
         {!isLoading && !error && (items || []).length === 0 ? (
-          <StatusView title="No posts yet" description="Create the first post and it will appear here." />
+          <div className={styles.emptyState}>
+            <h2>No posts yet</h2>
+            <p>Create the first post and it will appear here.</p>
+          </div>
         ) : null}
         <div className={styles.list}>
           {(items || []).map((post) => (

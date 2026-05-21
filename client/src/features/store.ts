@@ -2,6 +2,7 @@ import { configureStore } from '@reduxjs/toolkit';
 import { useDispatch, useSelector, type TypedUseSelectorHook } from 'react-redux';
 import { authReducer } from './auth/authSlice';
 import { commentsReducer } from './comments/commentsSlice';
+import { exploreReducer } from './explore/exploreSlice';
 import { followsReducer } from './follows/followsSlice';
 import { postsReducer } from './posts/postsSlice';
 import { profileReducer } from './profile/profileSlice';
@@ -21,6 +22,7 @@ export const store = configureStore({
     ui: uiReducer,
     notifications: notificationsReducer,
     messages: messagesReducer,
+    explore: exploreReducer,
   },
 });
 
