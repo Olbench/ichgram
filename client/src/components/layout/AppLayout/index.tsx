@@ -5,6 +5,7 @@ import { logout } from '../../../features/auth/authSlice';
 import { fetchConversations } from '../../../features/messages/thunkMessages';
 import { fetchNotifications } from '../../../features/notifications/thunkNotifications';
 import { useAppDispatch, useAppSelector } from '../../../features/store';
+import { Avatar } from '../../ui/Avatar';
 import { Button } from '../../ui/Button';
 import { SearchPanel } from '../SearchPanel';
 import { NotificationsPanel } from '../NotificationsPanel';
@@ -209,11 +210,7 @@ export const AppLayout = ({ children }: AppLayoutProps) => {
             className={({ isActive }) => `${isActive ? styles.activeLink : styles.link} ${styles.profileLink}`}
           >
             <span className={styles.profileAvatar}>
-              {user?.avatar ? (
-                <img src={user.avatar} alt="" />
-              ) : (
-                <span>{user?.username?.slice(0, 1).toUpperCase() ?? 'I'}</span>
-              )}
+              <Avatar src={user?.avatar} username={user?.username ?? 'user'} size={24} />
             </span>
             <span>Profile</span>
           </NavLink>

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import styles from './Avatar.module.css';
 
+const DEFAULT_AVATAR_SRC = '/default_avatar.webp';
+
 type AvatarProps = {
   src?: string;
   alt?: string;
@@ -13,7 +15,7 @@ export const Avatar = ({ src, alt, username = 'user', size = 'md' }: AvatarProps
   const isNumericSize = typeof size === 'number';
   const sizeStyle = isNumericSize ? { width: `${size}px`, height: `${size}px` } : {};
   const className = isNumericSize ? styles.avatar : `${styles.avatar} ${styles[size]}`;
-  const shouldShowImage = Boolean(src) && !imageFailed;
+  const imageSrc = src && !imageFailed ? src : DEFAULT_AVATAR_SRC;
 
   useEffect(() => {
     setImageFailed(false);
@@ -21,11 +23,7 @@ export const Avatar = ({ src, alt, username = 'user', size = 'md' }: AvatarProps
 
   return (
     <div className={className} style={sizeStyle}>
-      {shouldShowImage ? (
-        <img src={src} alt={alt || username} onError={() => setImageFailed(true)} />
-      ) : (
-        <span>{username.slice(0, 1).toUpperCase()}</span>
-      )}
+      <img src={imageSrc} alt={alt || username} onError={() => setImageFailed(true)} />
     </div>
   );
 };
